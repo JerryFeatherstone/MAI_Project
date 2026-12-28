@@ -1,0 +1,6 @@
+Model,TN,FP,FN,TP
+K-means,129,21,26,26
+SVM,139,11,19,33
+Random forest,136,14,13,39
+CNN,86,64,12,40
+Fusion CNN,143,7,22,30
