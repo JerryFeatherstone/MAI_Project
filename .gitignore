@@ -1,0 +1,21 @@
+# Private inputs and intermediate patient-level data
+/data/
+*.nii
+*.nii.gz
+/cache/
+/.work/
+*.npy
+*.npz
+*.pt
+*.pth
+*.pkl
+*.joblib
+# Local environment and tooling
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
