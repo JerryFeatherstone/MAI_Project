@@ -4,6 +4,7 @@
 *.nii.gz
 /cache/
 /.work/
+/MAI_Project_submission.zip
 *.npy
 *.npz
 *.pt
