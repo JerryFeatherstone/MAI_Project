@@ -59,12 +59,13 @@ def train_run(factory, images, x, y, query_images, query_x, seed, max_epochs,
         model.train()
         total = 0.
         for idx in torch.randperm(len(y)).split(20):
-            batch = images[idx]
             flip = torch.rand(len(idx)) < .5
-            # For tiled high-resolution views, reverse both the row of tiles
-            # and the pixel rows within each tile. CT and mask stay aligned.
-            axes = (2, 5) if batch.ndim == 7 else (-2,)
-            batch[flip] = batch[flip].flip(axes)
+            if hasattr(images, "batch"):
+                batch = images.batch(idx, flip)
+            else:
+                batch = images[idx]
+                axes = (2, 5) if batch.ndim == 7 else (-2,)
+                batch[flip] = batch[flip].flip(axes)
             optimizer.zero_grad(set_to_none=True)
             loss = loss_fn(model(batch, features[idx]), labels[idx])
             loss.backward()
@@ -74,8 +75,9 @@ def train_run(factory, images, x, y, query_images, query_x, seed, max_epochs,
             continue
         model.eval()
         with torch.no_grad():
+            size = 8 if hasattr(query_images, "batch") else 32
             logits = torch.cat([model(a, b) for a, b in
-                                zip(query_images.split(32), query.split(32))])
+                                zip(query_images.split(size), query.split(size))])
         if selecting:
             val = loss_fn(logits, target).item()
             history.append((epoch, lr, total / len(y), val))
