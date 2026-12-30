@@ -15,11 +15,17 @@ from .imaging import discover
 from .training import EarlyStop, learning_rate
 
 STAGES = ("C", "+Train", "+Aug", "+Conv", "+Balance")
+NO_CONV = "Balance - Conv"
+
+
+def training_level(stage):
+    """The extra ablation inherits every training option of +Balance."""
+    return STAGES.index("+Balance" if stage == NO_CONV else stage)
 
 
 def make_model(stage, n_features):
     """All variants retain the global, lesion and numeric feature branches."""
-    level = STAGES.index(stage)
+    level = training_level(stage)
     net = DualFusion(n_features, 4, 4)
     for encoder in (net.head_view, net.lesion):
         if level >= 1:
@@ -29,8 +35,12 @@ def make_model(stage, n_features):
             encoder.spatial[4] = nn.GroupNorm(4, 16)
             encoder.res[1] = nn.GroupNorm(4, 16)
         if level >= 3:
-            encoder.spatial[0] = nn.Conv3d(8, 12, (1, 3, 3), stride=(1, 2, 2),
-                                           padding=(0, 1, 1), bias=False)
+            # Draw the same parameters in both arms so subsequent dropout uses
+            # the same RNG sequence. The ablation keeps the original 3D layer.
+            planar = nn.Conv3d(8, 12, (1, 3, 3), stride=(1, 2, 2),
+                               padding=(0, 1, 1), bias=False)
+            if stage != NO_CONV:
+                encoder.spatial[0] = planar
     return net
 
 
@@ -123,7 +133,7 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
         raise ValueError("指定监测子集或固定轮次，两者只能选一项")
     if monitor is not None and np.intersect1d(fit, monitor).size:
         raise ValueError("拟合和监测样本重叠")
-    level = STAGES.index(stage)
+    level = training_level(stage)
     torch.manual_seed(seed)
     order = torch.Generator().manual_seed(seed + 1000)
     aug = torch.Generator().manual_seed(seed + 2000)

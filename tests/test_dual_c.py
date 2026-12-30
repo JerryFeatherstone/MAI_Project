@@ -4,10 +4,30 @@ import torch
 
 from src.dual import tile_views
 from src.dual_c import (make_model, train_batches, warm_cosine, balanced_focal,
-                        translated, train_stage, predict, STAGES)
+                        translated, train_stage, predict, STAGES, NO_CONV, training_level)
 
 
 class ControlledTrainingTests(unittest.TestCase):
+    def test_conv_ablation_is_isolated(self):
+        self.assertEqual(training_level(NO_CONV), training_level("+Balance"))
+        self.assertNotIn(NO_CONV, STAGES)
+        torch.manual_seed(2026)
+        base = make_model("+Balance", 22)
+        state = torch.get_rng_state()
+        torch.manual_seed(2026)
+        ablation = make_model(NO_CONV, 22)
+        torch.testing.assert_close(state, torch.get_rng_state())
+        for branch in (ablation.head_view, ablation.lesion):
+            self.assertEqual(branch.spatial[0].kernel_size, (3,3,3))
+            self.assertEqual(branch.spatial[0].stride, (2,2,2))
+        changed = {k for k,v in base.state_dict().items()
+                   if not torch.equal(v, ablation.state_dict()[k])}
+        self.assertEqual(changed, {"head_view.spatial.0.weight", "lesion.spatial.0.weight"})
+        torch.manual_seed(2026)
+        aug = make_model("+Aug", 22)
+        for k,v in aug.state_dict().items():
+            torch.testing.assert_close(ablation.state_dict()[k], v)
+
     def test_physical_shift_and_border(self):
         raw = np.zeros((2,40,16,16),dtype=np.uint8)
         raw[:,:,6,7] = 1
