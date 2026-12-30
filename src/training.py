@@ -61,7 +61,10 @@ def train_run(factory, images, x, y, query_images, query_x, seed, max_epochs,
         for idx in torch.randperm(len(y)).split(20):
             batch = images[idx]
             flip = torch.rand(len(idx)) < .5
-            batch[flip] = batch[flip].flip(-2)
+            # For tiled high-resolution views, reverse both the row of tiles
+            # and the pixel rows within each tile. CT and mask stay aligned.
+            axes = (2, 5) if batch.ndim == 7 else (-2,)
+            batch[flip] = batch[flip].flip(axes)
             optimizer.zero_grad(set_to_none=True)
             loss = loss_fn(model(batch, features[idx]), labels[idx])
             loss.backward()

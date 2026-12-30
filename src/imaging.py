@@ -12,10 +12,10 @@ SPLITS = ("Train", "Test")
 VOLUME_SHAPE = (24, 48, 48)  # depth, left-right, anterior-posterior
 
 
-def whole_volume(ct, roi):
+def whole_volume(ct, roi, output_shape=VOLUME_SHAPE):
     """Pool the entire field of view, including both end slices and small ROIs."""
     single = ct.shape[2] == 1
-    size = (1, *VOLUME_SHAPE[1:]) if single else VOLUME_SHAPE
+    size = (1, *output_shape[1:]) if single else output_shape
     pooled = np.clip(ct.transpose(2, 0, 1), -20, 120).astype("f")
     mask = roi.transpose(2, 0, 1)
     for axis in (1, 2, 0):
@@ -33,9 +33,9 @@ def whole_volume(ct, roi):
             mask = np.maximum.reduceat(mask, starts, axis=axis)
     pooled = (pooled - 50) / 70
     if single:
-        out = np.zeros((2, *VOLUME_SHAPE), dtype="f")
+        out = np.zeros((2, *output_shape), dtype="f")
         out[0].fill(-1)
-        out[:, VOLUME_SHAPE[0] // 2] = np.stack([pooled[0], mask[0]])
+        out[:, output_shape[0] // 2] = np.stack([pooled[0], mask[0]])
         return out
     return np.stack([pooled, mask])
 
