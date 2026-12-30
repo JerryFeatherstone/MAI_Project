@@ -1,0 +1,10 @@
+Stage,Branch,Mean gain,Mean channel SD
++Aug,Global,0.76970476,0.00000000
++Aug,Local,1.34347963,0.00000000
++Aug,Tabular,0.88681555,0.00000000
+A Channel,Global,0.88739389,0.53320664
+A Channel,Local,0.94779849,0.54069567
+A Channel,Tabular,1.16480780,0.67404401
+B Residual,Global,1.02593756,0.20807636
+B Residual,Local,1.03701854,0.20644133
+B Residual,Tabular,1.12433755,0.21774162

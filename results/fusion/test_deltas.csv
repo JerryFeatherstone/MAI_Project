@@ -1,0 +1,3 @@
+Stage,Delta AUC,Low,High,Delta FN,Delta FP
+A Channel,0.00230769,-0.00884615,0.01384615,1,-1
+B Residual,0.00807692,-0.01025641,0.02744231,-4,12

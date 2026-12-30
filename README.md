@@ -1,6 +1,32 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_ConvAblation.ipynb](DualC_ConvAblation.ipynb)。** [DualC_Optimization.ipynb](DualC_Optimization.ipynb) 包含五组训练优化对照，[Hemorrhage.ipynb](Hemorrhage.ipynb) 包含前期传统模型、神经网络、轮次及分辨率对照。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**最新实验请打开 [DualC_Fusion.ipynb](DualC_Fusion.ipynb)。** 前期实验包括[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## Dual C +Aug 的三分支融合
+
+固定全局 CT、病灶局部 CT 与手工特征三个来源。沿用 +Aug 的优化、增强和加权 BCE，分别训练下列三组。本节 A、B 仅表示融合方式，与早期分辨率实验的字母编号无关。
+
+| 模型 | 如何调整 3 × 32 个特征 | 总参数量 |
+|:--|:--|--:|
+| +Aug | 每条分支共用一个系数，三个系数之和为 3 | 20,412 |
+| A Channel | 每个通道分别在三条分支间分配权重，系数之和为 3 | 21,993 |
+| B Residual | 96 个独立 Sigmoid 门，残差调整后系数在 0.5 至 1.5 之间 | 21,993 |
+
+三组在同一分层五折内配对重训，保留公共层初值与随机序列。每组独立从 Train 确定重训轮次和阈值。A 和 B 参数量相等，竞争约束与调节幅度不同。A 使用相同序号的通道做竞争，分支之间没有显式对齐。保留 +Balance 的训练集预选角色。
+
+[验证汇总](results/fusion/validation.csv) · [同折差值](results/fusion/paired_deltas.csv) · [门控统计](results/fusion/gains.csv) · [测试汇总](results/fusion/test_metrics.csv) · [配对区间](results/fusion/test_deltas.csv) · [混淆计数](results/fusion/confusion_counts.csv)
+
+| 模型 | 验证 AUC | 验证 AP | 重训轮次 | 训练集阈值 | 测试 AUC | 测试 AP | 召回率 | 特异度 | 漏判 / 误报 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| +Aug | 0.9127 | 0.8363 | 17 | 0.4827 | 0.8923 | 0.8142 | 80.8% | 87.3% | 10 / 19 |
+| A Channel | 0.9153 | 0.8534 | 17 | 0.2970 | 0.8946 | 0.8141 | 78.8% | 88.0% | 11 / 18 |
+| B Residual | 0.9233 | 0.8519 | 24 | 0.1523 | 0.9004 | 0.8114 | 88.5% | 79.3% | 6 / 31 |
+
+**验证结果支持优先复核 B。** 与 +Aug 相比，B 的验证 AUC 平均提高 0.0107，三折升高、一折持平、一折降低。A 的平均增幅为 0.0027，两折升高、一折持平、两折降低。A 的验证 AP 略高于 B。两种方案都学到了通道间差异，A 的分支内通道系数标准差均值约 0.53 至 0.67，B 约 0.21 至 0.22。系数受取值范围影响，不能据此判断特征来源的重要性。
+
+**测试集上存在取舍。** B 比 +Aug 少漏判 4 例 CVST，多误报 12 例 PICH，准确率从 85.6% 降至 81.7%，平衡准确率从 84.1% 变为 83.9%。各组分数尺度和训练集阈值均不同。相对 +Aug 的测试 AUC 差值配对 95% 区间分别为 A [−0.0088, +0.0138]、B [−0.0103, +0.0274]。两者均覆盖零。测试集已在前期使用，结果只作探索性复核。下一步可固定五折、更换训练种子，检验 B 的排序表现和折外阈值是否稳定。
+
+![逐折比较 A、B 与 +Aug 的 AUC 及 AP 差值](results/fusion/01_paired.png)
 
 ## 单独撤销卷积改动
 
@@ -70,10 +96,10 @@
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。新实验只训练新增组并读取提交包中的 `results/dual_c/` 汇总表。若要从头生成这些对照，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。融合实验从头训练三组，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_ConvAblation.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Fusion.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -82,20 +108,21 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_ConvAblation.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Fusion.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_ConvAblation.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Fusion.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
-├── DualC_ConvAblation.ipynb   新增的卷积对照实验
+├── DualC_Fusion.ipynb         三分支融合对照、门控分析及配对区间
+├── DualC_ConvAblation.ipynb   卷积对照实验
 ├── DualC_Optimization.ipynb   新版训练优化与配对比较
 ├── Hemorrhage.ipynb           前期基线、模型实现、分辨率实验及讨论
 ├── src/
