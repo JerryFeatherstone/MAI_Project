@@ -1,4 +1,4 @@
-"""Read paired NIfTI exams, returning only numeric features and local 2.5D views."""
+"""Read paired exams and build numeric features, local views and whole volumes."""
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -9,6 +9,35 @@ from scipy import ndimage as ndi
 
 LABELS = ("PICH", "CVST")
 SPLITS = ("Train", "Test")
+VOLUME_SHAPE = (24, 48, 48)  # depth, left-right, anterior-posterior
+
+
+def whole_volume(ct, roi):
+    """Pool the entire field of view, including both end slices and small ROIs."""
+    single = ct.shape[2] == 1
+    size = (1, *VOLUME_SHAPE[1:]) if single else VOLUME_SHAPE
+    pooled = np.clip(ct.transpose(2, 0, 1), -20, 120).astype("f")
+    mask = roi.transpose(2, 0, 1)
+    for axis in (1, 2, 0):
+        n, target = pooled.shape[axis], size[axis]
+        edges = np.arange(target + 1) * n // target
+        starts = edges[:-1]
+        if n < target:
+            pooled = np.take(pooled, starts, axis=axis)
+            mask = np.take(mask, starts, axis=axis)
+        else:
+            shape = [1, 1, 1]
+            shape[axis] = target
+            pooled = np.add.reduceat(pooled, starts, axis=axis)
+            pooled /= np.diff(edges).reshape(shape)
+            mask = np.maximum.reduceat(mask, starts, axis=axis)
+    pooled = (pooled - 50) / 70
+    if single:
+        out = np.zeros((2, *VOLUME_SHAPE), dtype="f")
+        out[0].fill(-1)
+        out[:, VOLUME_SHAPE[0] // 2] = np.stack([pooled[0], mask[0]])
+        return out
+    return np.stack([pooled, mask])
 
 
 def discover(root):
@@ -106,7 +135,7 @@ def extract(pair):
     ct, seg, spacing = read_pair(scan, roi)
     digest = hashlib.sha256(ct.tobytes(order="F")).hexdigest()
     features, view = describe(ct, seg, spacing)
-    return features, view, digest, spacing
+    return features, view, digest, spacing, whole_volume(ct, seg), ct.shape[2]
 
 
 def prepare(root="data", cache="cache", workers=4):
@@ -120,12 +149,13 @@ def prepare(root="data", cache="cache", workers=4):
     target = Path(cache) / (key.hexdigest() + ".npz")
     if not target.exists():
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            rows, views, hashes, spacing = zip(*pool.map(extract, pairs))
+            rows, views, hashes, spacing, volumes, depths = zip(*pool.map(extract, pairs))
         if len(set(hashes)) != len(pairs):
             raise ValueError("发现体素内容完全相同的影像，需人工检查数据划分")
         target.parent.mkdir(exist_ok=True, parents=True)
         np.savez_compressed(target, X=[list(r.values()) for r in rows], names=list(rows[0]),
-                            views=views, spacing=spacing, y=[p[1] for p in pairs],
+                            views=views, spacing=spacing, volumes=volumes, depths=depths,
+                            y=[p[1] for p in pairs],
                             split=[p[0] for p in pairs])
     with np.load(target, allow_pickle=False) as saved:
         return dict(saved)
