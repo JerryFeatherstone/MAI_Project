@@ -1,6 +1,30 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_Optimization.ipynb](DualC_Optimization.ipynb)。** [Hemorrhage.ipynb](Hemorrhage.ipynb) 保留前期三种传统模型、八组神经网络配置、轮次与分辨率对照。两个文件均可独立运行。使用人工 ROI 的课程实验，仅比较给定样本上的方法表现。
+**最新实验请打开 [DualC_ConvAblation.ipynb](DualC_ConvAblation.ipynb)。** [DualC_Optimization.ipynb](DualC_Optimization.ipynb) 包含五组训练优化对照，[Hemorrhage.ipynb](Hemorrhage.ipynb) 包含前期传统模型、神经网络、轮次及分辨率对照。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## 单独撤销卷积改动
+
+保持 **+Balance 为训练集预选模型，+Aug 为重点对照**。新增的 Balance − Conv 保留完整卷积网络，仅将两个分支的第一个空间卷积和步幅恢复为原始设置。这样补齐了以下四种组合。
+
+| 类别策略 | 3 × 3 × 3，步幅 2 × 2 × 2 | 1 × 3 × 3，步幅 1 × 2 × 2 |
+|:--|:--|:--|
+| 随机批次、加权 BCE | +Aug | +Conv |
+| 分层批次、加权 Focal Loss | Balance − Conv | +Balance |
+
+主要比较新增组与 +Balance，在相同类别处理下看卷积核和步幅的联合影响。另与 +Aug 比较，在原卷积下看批次采样与损失函数的联合影响。训练划分、增强、优化器、学习率、GroupNorm、随机种子及早停规则保持一致，各组按自己的训练集结果确定阈值与重训轮次。
+
+[配对差值](results/conv_ablation/paired_deltas.csv) · [验证汇总](results/conv_ablation/validation.csv) · [测试汇总](results/conv_ablation/test_metrics.csv) · [混淆计数](results/conv_ablation/confusion_counts.csv)
+
+| 方案 | 验证 AUC | 重训轮次 | 测试 AUC | 平衡准确率 | CVST 召回率 | PICH 特异度 | 漏判 / 误报 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| +Balance | 0.930 | 27 | 0.887 | 80.3% | 67.3% | 93.3% | 17 / 10 |
+| Balance − Conv | 0.922 | 23 | 0.888 | 82.2% | 73.1% | 91.3% | 14 / 13 |
+| +Aug | 0.913 | 17 | 0.892 | 84.1% | 80.8% | 87.3% | 10 / 19 |
+| +Conv | 0.921 | 22 | 0.879 | 82.2% | 75.0% | 89.3% | 13 / 16 |
+
+在分层批次与 Focal Loss 下恢复原卷积，验证 AUC 在一折升高、一折持平、三折降低，平均下降 0.008。测试 AUC 仅相差 0.001，两组均正确分类 175/202 例。新增组使用训练集阈值 0.4284，+Balance 使用 0.5097。新增组少漏判 3 例、多误报 3 例。与 +Aug 相比，新增组多漏判 4 例、少误报 6 例。各组的分数尺度与工作点不同，不能将错误分布变化完全归因于卷积。沿用原模型角色，不用已观察过的测试集重新选型。
+
+![新增组与三个对照的测试结果](results/conv_ablation/02_test.png)
 
 ## Dual C 训练优化
 
@@ -46,10 +70,10 @@
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。新实验只训练新增组并读取提交包中的 `results/dual_c/` 汇总表。若要从头生成这些对照，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Optimization.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_ConvAblation.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -58,19 +82,20 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Optimization.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_ConvAblation.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，新实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。两份 notebook 均重新训练模型。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Optimization.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_ConvAblation.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── DualC_ConvAblation.ipynb   新增的卷积对照实验
 ├── DualC_Optimization.ipynb   新版训练优化与配对比较
 ├── Hemorrhage.ipynb           前期基线、模型实现、分辨率实验及讨论
 ├── src/
