@@ -1,0 +1,184 @@
+"""Controlled Dual C experiments, with no feature branches removed."""
+from copy import deepcopy
+import math
+
+import nibabel as nib
+import numpy as np
+import torch
+from torch import nn
+from torch.nn import functional as F
+from sklearn.preprocessing import StandardScaler
+
+from .dual import DualFusion, tile_views
+from .highres import FULL, SIDE
+from .imaging import discover
+from .training import EarlyStop, learning_rate
+
+STAGES = ("C", "+Train", "+Aug", "+Conv", "+Balance")
+
+
+def make_model(stage, n_features):
+    """All variants retain the global, lesion and numeric feature branches."""
+    level = STAGES.index(stage)
+    net = DualFusion(n_features, 4, 4)
+    for encoder in (net.head_view, net.lesion):
+        if level >= 1:
+            # Eliminate the running-statistic dependence of validation predictions.
+            encoder.stem[0] = nn.GroupNorm(4, 8)
+            encoder.spatial[1] = nn.GroupNorm(4, 12)
+            encoder.spatial[4] = nn.GroupNorm(4, 16)
+            encoder.res[1] = nn.GroupNorm(4, 16)
+        if level >= 3:
+            encoder.spatial[0] = nn.Conv3d(8, 12, (1, 3, 3), stride=(1, 2, 2),
+                                           padding=(0, 1, 1), bias=False)
+    return net
+
+
+def warm_cosine(epoch):
+    """Four warmup epochs then cosine to the floor at epoch 32."""
+    if epoch <= 4:
+        return .0001 + .0009 * (epoch - 1) / 3
+    t = min(1., (epoch - 4) / 28)
+    return .00005 + .00095 * (1 + math.cos(math.pi * t)) / 2
+
+
+def translated(pair, offsets):
+    """In-plane translation without interpolation or wraparound, per 3D view."""
+    out = np.zeros_like(pair)  # packed CT zero represents -20 HU, mask zero = background
+    for part, (dx, dy) in zip((slice(0, FULL), slice(FULL, None)), offsets):
+        view = pair[:, part]
+        h, w = view.shape[-2:]
+        if abs(dx) >= h or abs(dy) >= w:
+            return pair
+        src_x, dst_x = slice(max(-dx, 0), min(h, h-dx)), slice(max(dx, 0), min(h, h+dx))
+        src_y, dst_y = slice(max(-dy, 0), min(w, w-dy)), slice(max(dy, 0), min(w, w+dy))
+        target = out[:, part]
+        target[:, :, dst_x, dst_y] = view[:, :, src_x, src_y]
+        if target[1].sum() != view[1].sum():
+            return pair  # reject the entire transform if either view loses ROI
+    return out
+
+
+def augmentation_bank(high, data, train_idx, seed, root="data"):
+    """Build two in-memory translations per Train exam, using no fitted statistics."""
+    pairs = discover(root)
+    if np.any(data["split"][train_idx] != "Train") or len(high) != len(pairs):
+        raise ValueError("平移增强仅限 Train 样本，且索引必须与原片一致")
+    rng = np.random.default_rng(seed)
+    width = list(data["names"]).index("width_mm")
+    bank = torch.empty((len(train_idx), 2, high.shape[2], SIDE//4, SIDE//4, 2, 4, 4),
+                       dtype=torch.int8)
+    for i, j in enumerate(train_idx):
+        shape = np.array(nib.load(pairs[j][2]).shape[:2])
+        g = shape * data["spacing"][j, :2] / SIDE
+        l = max(128., data["X"][j, width]+8.) / SIDE
+        offsets = rng.integers(-3, 4, size=(2, 2))
+        for k, mm in enumerate(offsets):
+            if not mm.any():
+                mm[0] = 2
+            shifts = np.rint([mm/g, mm/l]).astype(int)
+            new = translated(high[j], shifts)
+            bank[i, k] = tile_views(torch.from_numpy(new[None]), 4)[0]
+    return bank
+
+
+def train_batches(labels, balanced, generator):
+    """Stratification without replacement, one visit per exam per epoch."""
+    n = len(labels)
+    if not balanced:
+        yield from torch.randperm(n, generator=generator).split(20)
+        return
+    counts = torch.bincount(labels.long(), minlength=2)
+    if min(counts) < math.ceil(n / 20):
+        raise ValueError("无法在每批中同时覆盖两类样本")
+    # The coursework splits have exactly 1:3 CVST:PICH (including the last batch).
+    if counts[0] != 3 * counts[1]:
+        raise ValueError("当前分层批次按本课程 Train 的 1:3 类别比例设计")
+    pools = []
+    for c in (0, 1):
+        idx = torch.where(labels == c)[0]
+        pools.append(idx[torch.randperm(len(idx), generator=generator)])
+    for neg, pos in zip(pools[0].split(15), pools[1].split(5)):
+        batch = torch.cat([neg, pos])
+        yield batch[torch.randperm(len(batch), generator=generator)]
+
+
+def balanced_focal(logits, y, pos_weight):
+    """Binary focal loss, gamma=1, weighted once for the training class ratio."""
+    signed = logits * (2*y - 1)
+    weight = 1 + y * (pos_weight - 1)
+    return (weight * torch.sigmoid(-signed) * F.softplus(-signed)).mean()
+
+
+@torch.no_grad()
+def infer(model, tiles, indices, x):
+    model.eval()
+    return torch.cat([model(tiles[i], part) for i, part in
+                      zip(indices.split(8), x.split(8))])
+
+
+def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=None):
+    """An inner run restores its minimum validation loss. A full refit uses no labels outside fit."""
+    if (monitor is None) == (epochs is None):
+        raise ValueError("指定监测子集或固定轮次，两者只能选一项")
+    if monitor is not None and np.intersect1d(fit, monitor).size:
+        raise ValueError("拟合和监测样本重叠")
+    level = STAGES.index(stage)
+    torch.manual_seed(seed)
+    order = torch.Generator().manual_seed(seed + 1000)
+    aug = torch.Generator().manual_seed(seed + 2000)
+    shifts = torch.Generator().manual_seed(seed + 3000)
+    scal = StandardScaler().fit(X[fit])
+    def T(v):
+        return torch.as_tensor(v, dtype=torch.float32)
+    x, labels = T(scal.transform(X[fit])), T(y[fit])
+    ids = torch.as_tensor(fit, dtype=torch.long)
+    model = make_model(stage, X.shape[1])
+    optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.01)
+    ratio = (1-labels).sum()/labels.sum()
+    bce = nn.BCEWithLogitsLoss(pos_weight=ratio)
+    stop = EarlyStop(patience=14, min_delta=.001)
+    if monitor is not None:
+        valid_ids = torch.as_tensor(monitor, dtype=torch.long)
+        valid_x, valid_y = T(scal.transform(X[monitor])), T(y[monitor])
+    history = []
+    best_state = None
+    for epoch in range(1, (epochs or 80)+1):
+        model.train()
+        lr = warm_cosine(epoch) if level else learning_rate(epoch, 80)
+        optimizer.param_groups[0]["lr"] = lr
+        train_sum = 0.
+        for idx in train_batches(labels, level == 4, order):
+            batch_ids = ids[idx]
+            batch = tiles[batch_ids]
+            flip = torch.rand(len(idx), generator=aug) < .5
+            if level >= 2:
+                # 50% unshifted, 25% each of two fixed shifts; same mask/CT transform.
+                pick = torch.randint(4, (len(idx),), generator=shifts)
+                use = pick < 2
+                batch[use] = bank[batch_ids[use], pick[use]]
+            batch[flip] = batch[flip].flip((2, 5))
+            optimizer.zero_grad(set_to_none=True)
+            logits = model(batch, x[idx])
+            loss = balanced_focal(logits, labels[idx], ratio) if level == 4 else bce(logits, labels[idx])
+            loss.backward()
+            if level:
+                nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+            optimizer.step()
+            train_sum += bce(logits.detach(), labels[idx]).item() * len(idx)
+        if monitor is not None:
+            val = bce(infer(model, tiles, valid_ids, valid_x), valid_y).item()
+            history.append((epoch, lr, train_sum/len(fit), val))
+            finished = stop.update(epoch, val)
+            if stop.epoch == epoch:
+                best_state = deepcopy(model.state_dict())
+            if finished:
+                break
+    if monitor is not None:
+        model.load_state_dict(best_state)
+    return model, scal, (stop.epoch if monitor is not None else epochs), history
+
+
+def predict(model, scaler, tiles, indices, X):
+    x = torch.as_tensor(scaler.transform(X[indices]), dtype=torch.float32)
+    return infer(model, tiles, torch.as_tensor(indices, dtype=torch.long), x).sigmoid().numpy()
