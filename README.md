@@ -1,13 +1,55 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**打开 [Hemorrhage.ipynb](Hemorrhage.ipynb) 阅读完整作业。** 文件已保存全部运行结果，包含三种传统模型、八组神经网络配置、轮次对照、测试图表和局限分析。使用人工 ROI 的课程实验，仅比较给定样本上的方法表现。
+**最新实验请打开 [DualC_Optimization.ipynb](DualC_Optimization.ipynb)。** [Hemorrhage.ipynb](Hemorrhage.ipynb) 保留前期三种传统模型、八组神经网络配置、轮次与分辨率对照。两个文件均可独立运行。使用人工 ROI 的课程实验，仅比较给定样本上的方法表现。
+
+## Dual C 训练优化
+
+全局与局部均采用 256 × 256 平面和 4 × 4 分块。五种配置均使用两路图像、ROI 及 22 项手工特征。每一行在上一行的基础上增加改动。
+
+| 配置 | 新增改动 |
+|:--|:--|
+| C | 双分支对照，AdamW、BatchNorm、左右翻转、加权 BCE |
+| +Train | 4 轮预热至 0.001，第 32 轮余弦衰减至 0.00005 后保持，梯度范数上限 1，GroupNorm |
+| +Aug | 叠加视野平移，两个轴各不超过 3 mm，CT 与 ROI 同步，按两路间距换算。裁掉病灶时回退原图 |
+| +Conv | 首个空间卷积改为 1 × 3 × 3，首层只做平面降采样。全局和局部输出深度分别为 12 和 8 |
+| +Balance | 批内按 1 比 3 分层，不重复采样。加权 Focal Loss（γ = 1）降低易分样本权重，仍用加权 BCE 监测 |
+
+训练集共 200 例。每折用 128 例拟合、32 例确定最佳权重、40 例独立评分。所有配置共用划分与监测指标。上一阶段对外折评分前曾在 160 例上重训，本次直接恢复最低监测损失对应的权重。以本轮 C 为统一基准，不能直接对比两版的外折均值。按平均外折 AUC 锁定方案，各自的阈值取自训练集折外分数。最后按最佳轮次中位数在全部 200 例上重训各方案。
+
+[逐折结果](results/dual_c/folds.csv) · [训练曲线](results/dual_c/02_training.png) · [验证汇总](results/dual_c/validation.csv) · [测试指标](results/dual_c/test_metrics.csv) · [错误计数](results/dual_c/confusion_counts.csv)
+
+### 训练集内的选择
+
+| 配置 | 五折平均 AUC | 折间标准差 | 平均 AP | 全量重训轮次 |
+|:--|--:|--:|--:|--:|
+| C | 0.9213 | 0.0700 | 0.8575 | 10 |
+| +Train | 0.9127 | 0.0636 | 0.8269 | 16 |
+| +Aug | 0.9127 | 0.0631 | 0.8363 | 17 |
+| +Conv | 0.9213 | 0.0647 | 0.8436 | 22 |
+| +Balance | 0.9300 | 0.0535 | 0.8577 | 27 |
+
+按五折平均 AUC 选中 **+Balance**。与本轮 C 相比，五折中有四折提高，平均 AP 基本持平。平移增强相对 +Train 的平均 AUC 不变，平均 AP 提高约 0.009。+Balance 五个监测划分的最佳轮次分别为 22、27、28、20、62，中位数 27。小样本下停止轮次波动明显，训练结果不能证明每项改动都能独立改善性能。
+
+### 测试复核
+
+| 配置 | 训练集阈值 | 测试 AUC | 准确率 | 平衡准确率 | CVST 召回率 | PICH 特异度 | 漏判 / 误报 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| C | 0.299 | 0.890 | 77.2% | 80.9% | 88.5% | 73.3% | 6 / 40 |
+| +Train | 0.407 | 0.877 | 87.6% | 83.5% | 75.0% | 92.0% | 13 / 12 |
+| +Aug | 0.483 | 0.892 | 85.6% | 84.1% | 80.8% | 87.3% | 10 / 19 |
+| +Conv | 0.419 | 0.879 | 85.6% | 82.2% | 75.0% | 89.3% | 13 / 16 |
+| +Balance | 0.510 | 0.887 | 86.6% | 80.3% | 67.3% | 93.3% | 17 / 10 |
+
+完整方案相对本轮 C 减少了 30 例误报，增加了 11 例漏判。准确率提高，平衡准确率略降。各自的训练集阈值与分数尺度不同，不能把召回率变化完全归因于损失函数。训练集内的 AUC 提升没有在测试集复现，尚无证据表明少数类识别已得到稳定改善。测试集已用于此前多轮探索，本轮保留预选方案和所有对照。
+
+![Dual C 五组训练与监测曲线](results/dual_c/02_training.png)
 
 ## 运行
 
 本机在项目根目录运行下方命令即可打开 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab Hemorrhage.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Optimization.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -16,25 +58,27 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab Hemorrhage.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Optimization.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新 notebook 输出及 `results/` 中同名文件。首次运行需要生成约 7.17 GB 高分辨率缓存，之后仍会重新训练所有模型。512 输入通过内存映射按批读取，训练时逐折报告各双分支配置的最佳轮次与停止轮次。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，新实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。两份 notebook 均重新训练模型。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 Hemorrhage.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Optimization.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
-├── Hemorrhage.ipynb           课程作业入口、模型实现、实验及讨论
+├── DualC_Optimization.ipynb   新版训练优化与配对比较
+├── Hemorrhage.ipynb           前期基线、模型实现、分辨率实验及讨论
 ├── src/
 │   ├── imaging.py             配对检查、特征工程、局部与全体积输入及缓存
 │   ├── highres.py             256 × 256 全局与局部视野构造、缓存
 │   ├── fullplane.py           从原始 NIfTI 直接构造 512 × 512 全局输入
 │   ├── dual.py                双分支三维卷积、残差门控与特征融合
+│   ├── dual_c.py              优化策略、同步平移、各向异性卷积及分层批次
 │   ├── training.py            早停、学习率调度与指定轮次重训
 │   └── evaluation.py          阈值选择、簇映射、分类指标和置信区间
 ├── tests/                     合成影像及指标单元测试
@@ -54,7 +98,7 @@ MAI_Project/
 
 每个类别目录内使用 `<编号>_ncct.nii.gz` 和 `<编号>_ncct-roi.nii.gz` 配对。读取时要求三维 LPS 轴向排列，空间单位为毫米，ROI 正值表示病灶。代码不修改源文件。缓存根据源文件路径、大小、修改时间及预处理源码识别是否可复用，保存独立样本的数值特征、图像块与缩放后的全体积。重新执行会重新拟合全部模型。数据及缓存均不纳入 Git。
 
-## 高分辨率实验
+## 前期高分辨率实验
 
 **A–D 四组双分支实验** 同时读取完整头部扫描和三维病灶。两个分支直接从原片生成，均包含 CT 和 ROI。下表使用 200 例训练数据统计。最大层 ROI 像素数按每个输入体积中掩膜面积最大的层计算，再取样本中位数。
 
