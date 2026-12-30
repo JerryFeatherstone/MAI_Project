@@ -1,6 +1,39 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_Fusion.ipynb](DualC_Fusion.ipynb)。** 前期实验包括[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**最新实验请打开 [DualC_Stability.ipynb](DualC_Stability.ipynb)。** 前期实验包括[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## 多随机种子验证与特征来源消融
+
+固定原来的分层五折、内层监测集和平移候选库。改变训练种子，配对比较 +Aug 和 B 残差门控。B 分别训练全局影像 G、病灶局部影像 L 和 22 项手工特征 T 的七种非空组合。每组删除未使用的编码器，在门控前用零向量保留相应位置。所有训练、早停、决策阈值和重训轮次均只使用 Train。
+
+| 训练种子 | +Aug 验证 AUC | B 验证 AUC | B − +Aug | +Aug 阈值 | B 阈值 |
+|:--|--:|--:|--:|--:|--:|
+| 2026 | 0.9127 | 0.9233 | +0.0107 | 0.4827 | 0.1523 |
+| 3407 | 0.9293 | 0.9220 | −0.0073 | 0.4009 | 0.4345 |
+| 7919 | 0.9047 | 0.9107 | +0.0060 | 0.4153 | 0.5498 |
+
+**B 的排序优势较小，阈值波动较大。** 三个种子的平均验证 AUC 从 0.9156 增至 0.9187，平均 AP 从 0.8365 增至 0.8374。B 的验证 AUC 跨种子标准差为 0.0070，+Aug 为 0.0126，阈值标准差分别为 0.2045 和 0.0437。2026 复核上版，新增两次训练中优势方向相反。三次训练共用同一批病例，只能衡量训练随机性的影响。
+
+**手工特征的增量最一致。** 对同一训练种子，用完整 B 减去双来源模型。加入手工特征的平均验证 AUC 增量为 +0.0296，三个种子均为正。加入局部视野的平均变化为 +0.0020，加入全局视野为 −0.0044，方向均因种子而异。单独使用手工特征的验证 AUC 为 0.9322，15 次折内训练的最低监测损失均出现在第 80 轮，训练上限可能影响比较。图像和手工特征都来自相同检查与 ROI，消融反映本训练配置下的条件增量。
+
+![B 模型七种特征组合的验证结果和移除单个来源的影响](results/stability/02_sources.png)
+
+下表对每个种子的五折 AUC 先取平均，再报告三种子的均值和样本标准差。Test 列是三次全量重训的指标均值，使用各自的折外阈值，没有集成预测。
+
+| 配置 | 验证 AUC ± SD | 测试 AUC | 测试 AP | 平衡准确率 | CVST 召回率 | PICH 特异度 |
+|:--|--:|--:|--:|--:|--:|--:|
+| +Aug | 0.9156 ± 0.0126 | 0.8824 | 0.8018 | 82.50% | 75.00% | 90.00% |
+| B · GLT | 0.9187 ± 0.0070 | 0.8919 | 0.7991 | 79.15% | 70.51% | 87.78% |
+| B · LT | 0.9231 ± 0.0047 | 0.8902 | 0.7924 | 82.13% | 71.15% | 93.11% |
+| B · GT | 0.9167 ± 0.0042 | 0.8854 | 0.7668 | 78.82% | 69.87% | 87.78% |
+| B · GL | 0.8891 ± 0.0095 | 0.8615 | 0.7170 | 81.04% | 81.41% | 80.67% |
+| B · G | 0.8709 ± 0.0039 | 0.7988 | 0.5524 | 71.51% | 63.46% | 79.56% |
+| B · L | 0.9018 ± 0.0128 | 0.8580 | 0.7098 | 81.31% | 78.85% | 83.78% |
+| B · T | 0.9322 ± 0.0049 | 0.8930 | 0.7775 | 80.63% | 68.59% | 92.67% |
+
+B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数为 6、24、16 例，误报数为 31、7、17 例。阈值与模型分数尺度的变化会影响这些计数。Test 已用于多轮探索，以上结果仅供描述。保留 +Balance 的训练集预选角色。
+
+[各种子验证结果](results/stability/validation.csv) · [验证汇总](results/stability/validation_summary.csv) · [逐折配对](results/stability/paired_folds.csv) · [跨种子差值](results/stability/paired_validation.csv) · [测试汇总](results/stability/test_summary.csv) · [各次测试指标及混淆计数](results/stability/test_metrics.csv)
 
 ## Dual C +Aug 的三分支融合
 
@@ -96,10 +129,10 @@
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。融合实验从头训练三组，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。多种子实验从头执行 120 次折内训练和 24 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Fusion.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Stability.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -108,19 +141,20 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Fusion.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Stability.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Fusion.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Stability.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── DualC_Stability.ipynb      跨训练种子验证及七种特征来源组合
 ├── DualC_Fusion.ipynb         三分支融合对照、门控分析及配对区间
 ├── DualC_ConvAblation.ipynb   卷积对照实验
 ├── DualC_Optimization.ipynb   新版训练优化与配对比较
@@ -131,6 +165,7 @@ MAI_Project/
 │   ├── fullplane.py           从原始 NIfTI 直接构造 512 × 512 全局输入
 │   ├── dual.py                双分支三维卷积、残差门控与特征融合
 │   ├── dual_c.py              优化策略、同步平移、各向异性卷积及分层批次
+│   ├── stability.py           固定分层折、多种子配对、特征消融和全量重训
 │   ├── training.py            早停、学习率调度与指定轮次重训
 │   └── evaluation.py          阈值选择、簇映射、分类指标和置信区间
 ├── tests/                     合成影像及指标单元测试
