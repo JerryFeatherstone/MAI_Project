@@ -98,9 +98,14 @@ class DualFusion(nn.Module):
         self.classify = nn.Sequential(nn.Dropout(.35), nn.Linear(96, 1))
 
     def forward(self, images, features):
-        head, local = images if isinstance(images, tuple) else (images[:, :FULL], images[:, FULL:])
-        global_z = self.head_view(head)
-        local_z = self.lesion(local)
-        z = torch.stack([global_z, local_z, self.tab(features)], dim=1)
+        # A missing branch has no parameters and is absent from both the
+        # gate input and the classifier. Keep the other coordinates fixed.
+        if images is None:
+            head, local = None, None
+        else:
+            head, local = images if isinstance(images, tuple) else (images[:, :FULL], images[:, FULL:])
+        parts = [module(value) if module is not None else features.new_zeros(len(features), 32)
+                 for module, value in ((self.head_view, head), (self.lesion, local), (self.tab, features))]
+        z = torch.stack(parts, dim=1)
         gain = self.attention(z.flatten(1))
         return self.classify((gain * z).flatten(1)).squeeze(1)

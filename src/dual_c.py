@@ -1,4 +1,4 @@
-"""Controlled Dual C experiments, with no feature branches removed."""
+"""Controlled Dual C experiments and residual-fusion source ablations."""
 from copy import deepcopy
 import math
 
@@ -26,8 +26,12 @@ def training_level(stage):
     return STAGES.index("+Balance" if stage == NO_CONV else stage)
 
 
-def make_model(stage, n_features):
-    """All variants retain the global, lesion and numeric feature branches."""
+def make_model(stage, n_features, *, sources="GLT"):
+    """G = global, L = lesion, T = numeric features. Default keeps all three."""
+    if sources not in ("G", "L", "T", "GL", "GT", "LT", "GLT"):
+        raise ValueError("特征来源须为 G、L、T 按此顺序组成的非空子集")
+    if sources != "GLT" and stage != "B Residual":
+        raise ValueError("特征来源消融仅用于 B Residual")
     level = training_level(stage)
     net = DualFusion(n_features, 4, 4)
     if stage in FUSION_MODES:
@@ -49,6 +53,10 @@ def make_model(stage, n_features):
                                padding=(0, 1, 1), bias=False)
             if stage != NO_CONV:
                 encoder.spatial[0] = planar
+    # Drop encoders only after initialization to pair common weights and RNG.
+    for code, name in zip("GLT", ("head_view", "lesion", "tab")):
+        if code not in sources:
+            setattr(net, name, None)
     return net
 
 
@@ -131,11 +139,13 @@ def balanced_focal(logits, y, pos_weight):
 @torch.no_grad()
 def infer(model, tiles, indices, x):
     model.eval()
+    if model.head_view is None and model.lesion is None:
+        return torch.cat([model(None, part) for part in x.split(8)])
     return torch.cat([model(tiles[i], part) for i, part in
                       zip(indices.split(8), x.split(8))])
 
 
-def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=None):
+def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=None, sources="GLT"):
     """An inner run restores its minimum validation loss. A full refit uses no labels outside fit."""
     if (monitor is None) == (epochs is None):
         raise ValueError("指定监测子集或固定轮次，两者只能选一项")
@@ -146,19 +156,21 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
     order = torch.Generator().manual_seed(seed + 1000)
     aug = torch.Generator().manual_seed(seed + 2000)
     shifts = torch.Generator().manual_seed(seed + 3000)
-    scal = StandardScaler().fit(X[fit])
+    model = make_model(stage, X.shape[1], sources=sources)
+    scal = StandardScaler().fit(X[fit]) if model.tab is not None else None
     def T(v):
         return torch.as_tensor(v, dtype=torch.float32)
-    x, labels = T(scal.transform(X[fit])), T(y[fit])
+    def numeric(indices):
+        return T(scal.transform(X[indices])) if scal is not None else torch.empty(len(indices), 0)
+    x, labels = numeric(fit), T(y[fit])
     ids = torch.as_tensor(fit, dtype=torch.long)
-    model = make_model(stage, X.shape[1])
     optimizer = torch.optim.AdamW(model.parameters(), lr=.001, weight_decay=.01)
     ratio = (1-labels).sum()/labels.sum()
     bce = nn.BCEWithLogitsLoss(pos_weight=ratio)
     stop = EarlyStop(patience=14, min_delta=.001)
     if monitor is not None:
         valid_ids = torch.as_tensor(monitor, dtype=torch.long)
-        valid_x, valid_y = T(scal.transform(X[monitor])), T(y[monitor])
+        valid_x, valid_y = numeric(monitor), T(y[monitor])
     history = []
     best_state = None
     for epoch in range(1, (epochs or 80)+1):
@@ -167,15 +179,17 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
         optimizer.param_groups[0]["lr"] = lr
         train_sum = 0.
         for idx in train_batches(labels, level == 4, order):
-            batch_ids = ids[idx]
-            batch = tiles[batch_ids]
-            flip = torch.rand(len(idx), generator=aug) < .5
-            if level >= 2:
-                # 50% unshifted, 25% each of two fixed shifts; same mask/CT transform.
-                pick = torch.randint(4, (len(idx),), generator=shifts)
-                use = pick < 2
-                batch[use] = bank[batch_ids[use], pick[use]]
-            batch[flip] = batch[flip].flip((2, 5))
+            batch = None
+            if sources != "T":
+                batch_ids = ids[idx]
+                batch = tiles[batch_ids]
+                flip = torch.rand(len(idx), generator=aug) < .5
+                if level >= 2:
+                    # 50% unshifted, 25% each of two fixed shifts; same mask/CT transform.
+                    pick = torch.randint(4, (len(idx),), generator=shifts)
+                    use = pick < 2
+                    batch[use] = bank[batch_ids[use], pick[use]]
+                batch[flip] = batch[flip].flip((2, 5))
             optimizer.zero_grad(set_to_none=True)
             logits = model(batch, x[idx])
             loss = balanced_focal(logits, labels[idx], ratio) if level == 4 else bce(logits, labels[idx])
@@ -198,5 +212,6 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
 
 
 def predict(model, scaler, tiles, indices, X):
-    x = torch.as_tensor(scaler.transform(X[indices]), dtype=torch.float32)
+    x = (torch.as_tensor(scaler.transform(X[indices]), dtype=torch.float32)
+         if model.tab is not None else torch.empty(len(indices), 0))
     return infer(model, tiles, torch.as_tensor(indices, dtype=torch.long), x).sigmoid().numpy()
