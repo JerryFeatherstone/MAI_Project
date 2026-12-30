@@ -9,17 +9,20 @@ from torch import nn
 from torch.nn import functional as F
 from sklearn.preprocessing import StandardScaler
 
-from .dual import DualFusion, tile_views
+from .dual import DualFusion, FusionGain, tile_views
 from .highres import FULL, SIDE
 from .imaging import discover
 from .training import EarlyStop, learning_rate
 
 STAGES = ("C", "+Train", "+Aug", "+Conv", "+Balance")
 NO_CONV = "Balance - Conv"
+FUSION_MODES = {"A Channel": "channel", "B Residual": "residual"}
 
 
 def training_level(stage):
-    """The extra ablation inherits every training option of +Balance."""
+    """Keep each independent comparison on its original training recipe."""
+    if stage in FUSION_MODES:
+        return STAGES.index("+Aug")
     return STAGES.index("+Balance" if stage == NO_CONV else stage)
 
 
@@ -27,6 +30,11 @@ def make_model(stage, n_features):
     """All variants retain the global, lesion and numeric feature branches."""
     level = training_level(stage)
     net = DualFusion(n_features, 4, 4)
+    if stage in FUSION_MODES:
+        # Keep common weights and the subsequent CPU dropout sequence paired.
+        with torch.random.fork_rng(devices=[]):
+            net.attention[2] = nn.Linear(16, 96)
+            net.attention[3] = FusionGain(FUSION_MODES[stage])
     for encoder in (net.head_view, net.lesion):
         if level >= 1:
             # Eliminate the running-statistic dependence of validation predictions.

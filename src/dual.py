@@ -69,6 +69,24 @@ class Encoder(nn.Module):
         return torch.cat((z.mean(dims), focus), 1)
 
 
+class FusionGain(nn.Module):
+    """Convert joint logits to multipliers broadcastable to [batch, 3, 32]."""
+    def __init__(self, mode):
+        super().__init__()
+        if mode not in ("branch", "channel", "residual"):
+            raise ValueError(f"未知融合方式 {mode}")
+        self.mode = mode
+
+    def forward(self, logits):
+        if self.mode == "branch":
+            return 3 * logits.softmax(dim=1).unsqueeze(-1)
+        scores = logits.unflatten(1, (3, 32))
+        if self.mode == "channel":
+            return 3 * scores.softmax(dim=1)
+        # z + z * (sigmoid(scores) - 0.5), with unit gain at zero.
+        return 0.5 + scores.sigmoid()
+
+
 class DualFusion(nn.Module):
     def __init__(self, features, global_patch=8, local_patch=8):
         super().__init__()
@@ -76,7 +94,7 @@ class DualFusion(nn.Module):
         self.lesion = Encoder(local_patch)
         self.tab = nn.Sequential(nn.Linear(features, 32), nn.SiLU())
         self.attention = nn.Sequential(nn.Linear(96, 16), nn.SiLU(), nn.Linear(16, 3),
-                                       nn.Softmax(dim=1))
+                                       FusionGain("branch"))
         self.classify = nn.Sequential(nn.Dropout(.35), nn.Linear(96, 1))
 
     def forward(self, images, features):
@@ -84,5 +102,5 @@ class DualFusion(nn.Module):
         global_z = self.head_view(head)
         local_z = self.lesion(local)
         z = torch.stack([global_z, local_z, self.tab(features)], dim=1)
-        w = self.attention(z.flatten(1))
-        return self.classify((3 * w.unsqueeze(-1) * z).flatten(1)).squeeze(1)
+        gain = self.attention(z.flatten(1))
+        return self.classify((gain * z).flatten(1)).squeeze(1)
