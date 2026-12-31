@@ -41,6 +41,18 @@ class PairedViews:
             yield self.batch(idx)
 
 
+class FiLM(nn.Module):
+    """Bounded feature-wise modulation using fit-standardized numeric features."""
+    def __init__(self, features, channels):
+        super().__init__()
+        self.affine = nn.Linear(features, 2 * channels, bias=False)
+        nn.init.zeros_(self.affine.weight)
+
+    def forward(self, x, condition):
+        delta, shift = (0.5 * self.affine(condition).tanh()).chunk(2, dim=1)
+        return x * (1 + delta[:, :, None, None, None]) + shift[:, :, None, None, None]
+
+
 class Encoder(nn.Module):
     def __init__(self, patch=8):
         super().__init__()
@@ -57,12 +69,21 @@ class Encoder(nn.Module):
         self.gate = nn.Sequential(nn.AdaptiveAvgPool3d(1), nn.Conv3d(16, 4, 1),
                                   nn.SiLU(), nn.Conv3d(4, 16, 1), nn.Sigmoid())
         self.roi_gain = None
+        self.film = None
 
-    def forward(self, image):
+    def forward(self, image, condition=None):
         # Equivalent to a 1xPxP convolution with stride 1xPxP. Keep the
         # pixel order inside each tile, translating to a matrix multiply.
         x = image.flatten(4).float()
-        z = self.spatial(self.stem(self.project(x).movedim(-1, 1) / 70))
+        z = self.stem(self.project(x).movedim(-1, 1) / 70)
+        if self.film is None or condition is None:
+            z = self.spatial(z)
+        else:
+            # Modulate after the first spatial GroupNorm and before SiLU.
+            for i, layer in enumerate(self.spatial):
+                z = layer(z)
+                if i == 1:
+                    z = self.film(z, condition)
         z = z + self.res(z) * self.gate(z)
         mask = nn.functional.adaptive_avg_pool3d(x[..., self.area:].mean(-1).unsqueeze(1), z.shape[2:])
         if self.roi_gain is not None:
@@ -103,15 +124,17 @@ class DualFusion(nn.Module):
         self.classify = nn.Sequential(nn.Dropout(.35), nn.Linear(96, 1))
         self.aux_heads = None
 
-    def forward(self, images, features, *, return_aux=False):
+    def forward(self, images, features, *, return_aux=False, use_film=True):
         # A missing branch has no parameters and is absent from both the
         # gate input and the classifier. Keep the other coordinates fixed.
         if images is None:
             head, local = None, None
         else:
             head, local = images if isinstance(images, tuple) else (images[:, :FULL], images[:, FULL:])
-        parts = [module(value) if module is not None else features.new_zeros(len(features), 32)
-                 for module, value in ((self.head_view, head), (self.lesion, local), (self.tab, features))]
+        condition = features if use_film else None
+        parts = [module(value, condition) if module is not None else features.new_zeros(len(features), 32)
+                 for module, value in ((self.head_view, head), (self.lesion, local))]
+        parts.append(self.tab(features) if self.tab is not None else features.new_zeros(len(features), 32))
         z = torch.stack(parts, dim=1)
         gain = self.attention(z.flatten(1))
         main = self.classify((gain * z).flatten(1)).squeeze(1)

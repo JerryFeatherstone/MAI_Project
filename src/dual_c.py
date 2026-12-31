@@ -9,7 +9,7 @@ from torch import nn
 from torch.nn import functional as F
 from sklearn.preprocessing import StandardScaler
 
-from .dual import DualFusion, FusionGain, tile_views
+from .dual import DualFusion, FiLM, FusionGain, tile_views
 from .encoders import extend_spatial
 from .guidance import configure_guidance, supervised_loss
 from .highres import FULL, SIDE
@@ -28,12 +28,15 @@ def training_level(stage):
     return STAGES.index("+Balance" if stage == NO_CONV else stage)
 
 
-def make_model(stage, n_features, *, sources="GLT", backbone="Original", guidance="Original"):
+def make_model(stage, n_features, *, sources="GLT", backbone="Original", guidance="Original",
+               film=False):
     """G = global, L = lesion, T = numeric features. Default keeps all three."""
     if sources not in ("G", "L", "T", "GL", "GT", "LT", "GLT"):
         raise ValueError("特征来源须为 G、L、T 按此顺序组成的非空子集")
     if sources != "GLT" and stage != "B Residual":
         raise ValueError("特征来源消融仅用于 B Residual")
+    if film and (sources != "GLT" or stage != "B Residual"):
+        raise ValueError("FiLM 需要 B Residual 的完整 GLT 输入")
     if backbone != "Original" and (stage != "B Residual" or sources == "T"):
         raise ValueError("新编码器仅用于含影像的 B Residual 组")
     if guidance != "Original" and (stage != "B Residual" or sources not in ("GL", "GLT")):
@@ -66,6 +69,10 @@ def make_model(stage, n_features, *, sources="GLT", backbone="Original", guidanc
             extend_spatial(net.lesion, backbone)
     if guidance != "Original":
         configure_guidance(net, guidance)
+    if film:
+        with torch.random.fork_rng(devices=[]):
+            for encoder in (net.head_view, net.lesion):
+                encoder.film = FiLM(n_features, encoder.spatial[1].num_channels)
     # Drop encoders only after initialization to pair common weights and RNG.
     for code, name in zip("GLT", ("head_view", "lesion", "tab")):
         if code not in sources:
@@ -150,16 +157,16 @@ def balanced_focal(logits, y, pos_weight):
 
 
 @torch.no_grad()
-def infer(model, tiles, indices, x):
+def infer(model, tiles, indices, x, *, use_film=True):
     model.eval()
     if model.head_view is None and model.lesion is None:
         return torch.cat([model(None, part) for part in x.split(8)])
-    return torch.cat([model(tiles[i], part) for i, part in
+    return torch.cat([model(tiles[i], part, use_film=use_film) for i, part in
                       zip(indices.split(8), x.split(8))])
 
 
 def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=None,
-                sources="GLT", backbone="Original", guidance="Original"):
+                sources="GLT", backbone="Original", guidance="Original", film=False):
     """An inner run restores its minimum validation loss. A full refit uses no labels outside fit."""
     if (monitor is None) == (epochs is None):
         raise ValueError("指定监测子集或固定轮次，两者只能选一项")
@@ -170,7 +177,8 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
     order = torch.Generator().manual_seed(seed + 1000)
     aug = torch.Generator().manual_seed(seed + 2000)
     shifts = torch.Generator().manual_seed(seed + 3000)
-    model = make_model(stage, X.shape[1], sources=sources, backbone=backbone, guidance=guidance)
+    model = make_model(stage, X.shape[1], sources=sources, backbone=backbone, guidance=guidance,
+                       film=film)
     scal = StandardScaler().fit(X[fit]) if model.tab is not None else None
     def T(v):
         return torch.as_tensor(v, dtype=torch.float32)
@@ -230,7 +238,8 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
     return model, scal, (stop.epoch if monitor is not None else epochs), history
 
 
-def predict(model, scaler, tiles, indices, X):
+def predict(model, scaler, tiles, indices, X, *, use_film=True):
     x = (torch.as_tensor(scaler.transform(X[indices]), dtype=torch.float32)
          if model.tab is not None else torch.empty(len(indices), 0))
-    return infer(model, tiles, torch.as_tensor(indices, dtype=torch.long), x).sigmoid().numpy()
+    return infer(model, tiles, torch.as_tensor(indices, dtype=torch.long), x,
+                 use_film=use_film).sigmoid().numpy()
