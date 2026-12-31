@@ -1,6 +1,30 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_Stability.ipynb](DualC_Stability.ipynb)。** 前期实验包括[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**最新实验请打开 [DualC_Encoders.ipynb](DualC_Encoders.ipynb)。** 前期实验包括[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## 两种 3D CNN 编码器改动
+
+在 B 残差门控下分别重训双影像 GL（全局、局部）和完整 GLT（另加 22 项手工特征）。固定 256 平面、4 × 4 分块、原始下采样、ROI 池化、融合与分类头，使用相同训练策略、分层五折和三个种子。原版与两项改动独立训练。各视野输出均为 32 维。
+
+- **ResNet3D** 增加三个轻量分组残差块，内部通道依次为 12、16、24，使用 1 × 1 × 1 卷积混合通道。
+- **MultiScale** 第一次下采样后并行使用 1 × 3 × 3、3 × 3 × 3 和空洞率为 2 的 3 × 3 × 3 卷积，各输出 4 通道，拼接后经点卷积混合并残差相加。
+
+| 输入 | 编码器 | 参数量 | 验证 AUC ± 跨种子 SD | 验证 AP | 测试 AUC | 测试 AP |
+|:--|:--|--:|--:|--:|--:|--:|
+| GL | Original | 21,257 | 0.8891 ± 0.0095 | 0.7625 | 0.8615 | 0.7170 |
+| GL | ResNet3D | 52,329 | 0.8867 ± 0.0100 | 0.7589 | 0.8467 | 0.6911 |
+| GL | MultiScale | 27,689 | 0.8889 ± 0.0125 | 0.7805 | 0.8561 | 0.7176 |
+| GLT | Original | 21,993 | 0.9187 ± 0.0070 | 0.8374 | 0.8919 | 0.7991 |
+| GLT | ResNet3D | 53,065 | 0.9038 ± 0.0057 | 0.8083 | 0.8885 | 0.7967 |
+| GLT | MultiScale | 28,425 | 0.9078 ± 0.0043 | 0.8273 | 0.8877 | 0.7912 |
+
+**双影像模型的多尺度卷积值得保留为对照。** 其验证 AP 在三个种子上均提高，平均增量 0.0180，验证 AUC 平均变化 −0.0002。测试 AP 增量仅 0.0006。两种新结构的 GLT 验证 AUC 在三个种子下均下降，因此保留原始编码器作为 B 的基准，+Balance 的预选角色不变。
+
+第 20 轮时所有折仍在训练。GLT 的平均训练损失与监测损失分别为原版 0.3770 / 0.4816、ResNet3D 0.2728 / 0.5617、多尺度 0.3475 / 0.4965。残差网络拟合训练样本更快，监测损失更高，与过拟合相符。各编码器的五折训练和评分总耗时依次约 53.1、52.7、58.0 分钟，累计训练轮次为 1,351、966、1,192。不同早停时间会影响总耗时。
+
+![固定输入后两种编码器相对原版的验证 AUC 与 AP 变化](results/encoders/01_changes.png)
+
+[逐种子验证](results/encoders/validation.csv) · [逐折差值](results/encoders/paired_folds.csv) · [训练曲线](results/encoders/02_curves.png) · [参数量](results/encoders/parameters.csv) · [耗时](results/encoders/timing.csv) · [测试汇总](results/encoders/test_summary.csv) · [混淆计数](results/encoders/test_metrics.csv)
 
 ## 多随机种子验证与特征来源消融
 
@@ -129,10 +153,10 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。多种子实验从头执行 120 次折内训练和 24 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。编码器实验从头执行 90 次折内训练和 18 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Stability.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Encoders.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -141,19 +165,20 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Stability.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Encoders.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Stability.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Encoders.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── DualC_Encoders.ipynb       轻量残差和多尺度三维编码器对照
 ├── DualC_Stability.ipynb      跨训练种子验证及七种特征来源组合
 ├── DualC_Fusion.ipynb         三分支融合对照、门控分析及配对区间
 ├── DualC_ConvAblation.ipynb   卷积对照实验
@@ -166,6 +191,7 @@ MAI_Project/
 │   ├── dual.py                双分支三维卷积、残差门控与特征融合
 │   ├── dual_c.py              优化策略、同步平移、各向异性卷积及分层批次
 │   ├── stability.py           固定分层折、多种子配对、特征消融和全量重训
+│   ├── encoders.py            分组三维残差块和并行多尺度卷积
 │   ├── training.py            早停、学习率调度与指定轮次重训
 │   └── evaluation.py          阈值选择、簇映射、分类指标和置信区间
 ├── tests/                     合成影像及指标单元测试
