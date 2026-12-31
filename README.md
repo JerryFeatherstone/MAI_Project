@@ -1,6 +1,27 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_Guidance.ipynb](DualC_Guidance.ipynb)。** 前期实验包括[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**最新实验请打开 [DualC_FiLM.ipynb](DualC_FiLM.ipynb)。** 前期实验包括[空间注意力及辅助头](DualC_Guidance.ipynb)、[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## FiLM 条件特征调制
+
+在原始 CNN 和 B 残差门控基础上，用 22 项标准化手工特征分别调节全局和局部影像的中间特征。每个视野独立生成 12 个缩放和 12 个偏移，作用于第一次空间卷积的 GroupNorm 与 SiLU 之间。缩放范围为 0.5 至 1.5，偏移范围为 −0.5 至 0.5。两路共增加 1,056 个参数，零初始化时与原网络输出一致。末端手工特征分支始终保留。
+
+在不带和带两个辅助头（Aux）的条件下，分别比较关闭与开启 FiLM 的独立重训结果。四组均为完整 GLT 输入，使用相同五折和种子 2026、3407、7919。下表为三个种子的算术均值，验证指标先在各自的五折上取平均。
+
+| 配置 | 验证 AUC | 验证 AP | 测试 AUC | 测试 AP | 测试准确率 | 平衡准确率 | CVST 召回率 | 特异度 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| B | 0.9187 | 0.8374 | 0.8919 | 0.7991 | 83.33% | 79.15% | 70.51% | 87.78% |
+| B + FiLM | 0.9224 | 0.8661 | 0.8979 | 0.8121 | 86.47% | 82.09% | 73.08% | 91.11% |
+| B + Aux | 0.9169 | 0.8421 | 0.8873 | 0.7780 | 85.15% | 83.30% | 79.49% | 87.11% |
+| B + Aux + FiLM | 0.9238 | 0.8631 | 0.8937 | 0.7986 | 87.13% | 84.42% | 78.85% | 90.00% |
+
+**配对重训。** B 加入 FiLM 后三个种子的验证 AUC 均有提高，平均增量 0.0038。带辅助头时提高 0.0069，两个种子上升，一个下降。两种设置下 AP 平均分别提高 0.0288 和 0.0210。带辅助头时，训练集阈值的跨种子标准差从 0.0563 增至 0.1846。原始 B 与 B + FiLM 在种子 2026 下的测试 AUC 分别为 0.9004 和 0.9044。所有 Test 结果仅作探索性复核，不改变 +Balance 的预选角色。
+
+**临时关闭调制。** 在训练集外层评分折对同一模型关闭 FiLM，仍在末端输入每例手工特征。B + FiLM 和 B + Aux + FiLM 的 AUC 平均下降 0.0413 和 0.0331，说明两组使用了调制路径。关闭路径会改变输入下游的特征分布，应以独立重训结果衡量增量。由于调制本身使用手工特征，辅助头也会间接使用这些信息，当前结果无法单独证明纯影像编码能力提升。上次仅手工特征组的验证 AUC 为 0.9322，仍高于本轮四组。
+
+![三个训练种子下 FiLM 相对配对对照的验证指标变化](results/film/01_changes.png)
+
+[验证汇总](results/film/validation_summary.csv) · [逐折差值](results/film/paired_folds.csv) · [逐种子差值](results/film/paired_validation.csv) · [调制关闭诊断](results/film/bypass.csv) · [训练曲线](results/film/02_curves.png) · [测试汇总](results/film/test_summary.csv) · [测试明细与混淆计数](results/film/test_metrics.csv)
 
 ## ROI 引导空间注意力与影像辅助分类头
 
@@ -179,10 +200,10 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。空间注意力和辅助分类头实验从头执行 120 次折内训练和 24 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。FiLM 实验从头执行 60 次折内训练和 12 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Guidance.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -191,19 +212,20 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Guidance.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，FiLM 实验耗时约 1 小时 48 分钟，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Guidance.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_FiLM.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── DualC_FiLM.ipynb           条件特征调制配对实验与关闭调制诊断
 ├── DualC_Guidance.ipynb       ROI 空间注意力和辅助头的单独及组合对照
 ├── DualC_Encoders.ipynb       轻量残差和多尺度三维编码器对照
 ├── DualC_Stability.ipynb      跨训练种子验证及七种特征来源组合

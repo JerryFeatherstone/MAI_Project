@@ -1,0 +1,5 @@
+Variant,FiLM,Aux,Total,Inference
+B,0,0,21993,21993
+B + FiLM,1056,0,23049,23049
+B + Aux,0,66,22059,21993
+B + Aux + FiLM,1056,66,23115,23049
