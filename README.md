@@ -1,6 +1,32 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_Encoders.ipynb](DualC_Encoders.ipynb)。** 前期实验包括[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**最新实验请打开 [DualC_Guidance.ipynb](DualC_Guidance.ipynb)。** 前期实验包括[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## ROI 引导空间注意力与影像辅助分类头
+
+以原始 3D CNN 和 B 残差门控为基础，比较原版、单独加入空间注意力（ROI）、单独加入辅助头（Aux）和两项组合（Both）。每组都训练双影像 GL 和完整 GLT。固定种子 2026、3407、7919 及原分层五折，先取五折均值再对三个种子等权平均。
+
+- **空间注意力**　在影像分支池化前，将通道均值、通道最大值和 ROI 覆盖率拼接，通过 3×3×3 卷积生成空间增益，范围 0.5 至 1.5，初值为 1。两路合计增加 164 个参数。原版同样使用 ROI 定位、掩膜及加权池化。
+- **辅助分类头**　全局和局部各接一个 32 → 1 线性层，向主损失分别加入权重 0.2 的加权 BCE。额外的 66 个参数仅用于训练。早停监测、阈值确定和测试只用主分类头。
+
+| 输入 | 方案 | 验证 AUC | 验证 AP | 测试 AUC | 测试 AP | 测试平衡准确率 |
+|:--|:--|--:|--:|--:|--:|--:|
+| GL | Original | 0.8891 | 0.7625 | 0.8615 | 0.7170 | 81.04% |
+| GL | ROI | 0.8889 | 0.7659 | 0.8597 | 0.7099 | 78.92% |
+| GL | Aux | 0.8907 | 0.7789 | 0.8610 | 0.7117 | 80.25% |
+| GL | Both | 0.8864 | 0.7630 | 0.8635 | 0.7137 | 79.26% |
+| GLT | Original | 0.9187 | 0.8374 | 0.8919 | 0.7991 | 79.15% |
+| GLT | ROI | 0.9118 | 0.8210 | 0.8881 | 0.7969 | 81.79% |
+| GLT | Aux | 0.9169 | 0.8421 | 0.8873 | 0.7780 | 83.30% |
+| GLT | Both | 0.9116 | 0.8292 | 0.8885 | 0.7798 | 81.64% |
+
+**辅助头值得保留为对照。** GL 的平均验证 AUC 提高 0.0016，两个种子上升、一个下降。GLT 的平均验证 AP 提高 0.0048，AUC 下降 0.0018。在辅助头基础上再加入空间注意力，GLT 的验证 AUC 在三个种子下均下降，平均变化 −0.0053。未观察到稳定的叠加收益。
+
+完整模型仅加辅助头后，训练集阈值的跨种子标准差由 0.2045 降至 0.0563。三次 Test 漏判从 6、24、16 例变为 10、11、11 例，误报从 31、7、17 例变为 18、19、21 例。不同方案的工作阈值不同，错误数变化与 AUC 需要分开解读。原 Test 已多次使用，仅供探索性复核。维持原始 B 的对照角色及 +Balance 的预选角色。
+
+![双影像与完整模型相对原版的验证 AUC 和 AP 变化](results/guidance/01_changes.png)
+
+[逐种子验证](results/guidance/validation.csv) · [配对差值](results/guidance/paired_validation.csv) · [组合增量](results/guidance/conditional.csv) · [主头学习曲线](results/guidance/02_curves.png) · [测试汇总](results/guidance/test_summary.csv) · [混淆计数](results/guidance/test_metrics.csv)
 
 ## 两种 3D CNN 编码器改动
 
@@ -153,10 +179,10 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。编码器实验从头执行 90 次折内训练和 18 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。空间注意力和辅助分类头实验从头执行 120 次折内训练和 24 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Encoders.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Guidance.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -165,19 +191,20 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_Encoders.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_Guidance.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Encoders.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_Guidance.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── DualC_Guidance.ipynb       ROI 空间注意力和辅助头的单独及组合对照
 ├── DualC_Encoders.ipynb       轻量残差和多尺度三维编码器对照
 ├── DualC_Stability.ipynb      跨训练种子验证及七种特征来源组合
 ├── DualC_Fusion.ipynb         三分支融合对照、门控分析及配对区间
@@ -192,6 +219,7 @@ MAI_Project/
 │   ├── dual_c.py              优化策略、同步平移、各向异性卷积及分层批次
 │   ├── stability.py           固定分层折、多种子配对、特征消融和全量重训
 │   ├── encoders.py            分组三维残差块和并行多尺度卷积
+│   ├── guidance.py            ROI 空间增益、影像辅助分类头及其损失
 │   ├── training.py            早停、学习率调度与指定轮次重训
 │   └── evaluation.py          阈值选择、簇映射、分类指标和置信区间
 ├── tests/                     合成影像及指标单元测试
