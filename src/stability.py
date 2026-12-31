@@ -28,7 +28,8 @@ def fixed_folds(y):
     return splits
 
 
-def validate_seed(seed, splits, tiles, bank, X, y, *, configs=CONFIGS, backbone="Original"):
+def validate_seed(seed, splits, tiles, bank, X, y, *, configs=CONFIGS, backbone="Original",
+                  guidance="Original"):
     """Return only aggregates. No held-out Test inputs are accepted here."""
     scores = {s: np.full(len(y), np.nan) for s in configs}
     rows, curves = [], []
@@ -36,7 +37,7 @@ def validate_seed(seed, splits, tiles, bank, X, y, *, configs=CONFIGS, backbone=
         for name, (stage, sources) in configs.items():
             model, scaler, best, log = train_stage(
                 stage, tiles, bank, X, y, fit, seed + f, monitor=monitor, sources=sources,
-                backbone=backbone)
+                backbone=backbone, guidance=guidance)
             p = predict(model, scaler, tiles, out, X)
             if not (np.isnan(scores[name][out]).all() and np.isfinite(p).all()):
                 raise ValueError("折外预测重复或非有限")
@@ -70,13 +71,15 @@ def paired_deltas(frame):
     return pd.concat(rows, ignore_index=True)[keys + ["Contrast","AUC","AP"]]
 
 
-def refit_all(cv, tiles, bank, X, y, test_tiles, xt, yt, *, configs=CONFIGS, backbone="Original"):
+def refit_all(cv, tiles, bank, X, y, test_tiles, xt, yt, *, configs=CONFIGS, backbone="Original",
+              guidance="Original"):
     """Apply previously fixed epochs and thresholds to every configuration."""
     rows = []
     for r in cv.itertuples():
         stage, sources = configs[r.Model]
         model, scaler, _, _ = train_stage(stage, tiles, bank, X, y, np.arange(len(y)),
-                                         r.Seed, epochs=r.Epochs, sources=sources, backbone=backbone)
+                                         r.Seed, epochs=r.Epochs, sources=sources, backbone=backbone,
+                                         guidance=guidance)
         scores = predict(model, scaler, test_tiles, np.arange(len(xt)), xt)
         metrics, matrix = evaluate(yt, scores, r.Cut)
         rows.append(dict(Seed=r.Seed, Model=r.Model, **metrics,

@@ -11,6 +11,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .dual import DualFusion, FusionGain, tile_views
 from .encoders import extend_spatial
+from .guidance import configure_guidance, supervised_loss
 from .highres import FULL, SIDE
 from .imaging import discover
 from .training import EarlyStop, learning_rate
@@ -27,7 +28,7 @@ def training_level(stage):
     return STAGES.index("+Balance" if stage == NO_CONV else stage)
 
 
-def make_model(stage, n_features, *, sources="GLT", backbone="Original"):
+def make_model(stage, n_features, *, sources="GLT", backbone="Original", guidance="Original"):
     """G = global, L = lesion, T = numeric features. Default keeps all three."""
     if sources not in ("G", "L", "T", "GL", "GT", "LT", "GLT"):
         raise ValueError("特征来源须为 G、L、T 按此顺序组成的非空子集")
@@ -35,6 +36,8 @@ def make_model(stage, n_features, *, sources="GLT", backbone="Original"):
         raise ValueError("特征来源消融仅用于 B Residual")
     if backbone != "Original" and (stage != "B Residual" or sources == "T"):
         raise ValueError("新编码器仅用于含影像的 B Residual 组")
+    if guidance != "Original" and (stage != "B Residual" or sources not in ("GL", "GLT")):
+        raise ValueError("引导实验需要 B Residual 的全局和局部影像分支")
     level = training_level(stage)
     net = DualFusion(n_features, 4, 4)
     if stage in FUSION_MODES:
@@ -61,6 +64,8 @@ def make_model(stage, n_features, *, sources="GLT", backbone="Original"):
         with torch.random.fork_rng(devices=[]):
             extend_spatial(net.head_view, backbone)
             extend_spatial(net.lesion, backbone)
+    if guidance != "Original":
+        configure_guidance(net, guidance)
     # Drop encoders only after initialization to pair common weights and RNG.
     for code, name in zip("GLT", ("head_view", "lesion", "tab")):
         if code not in sources:
@@ -154,7 +159,7 @@ def infer(model, tiles, indices, x):
 
 
 def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=None,
-                sources="GLT", backbone="Original"):
+                sources="GLT", backbone="Original", guidance="Original"):
     """An inner run restores its minimum validation loss. A full refit uses no labels outside fit."""
     if (monitor is None) == (epochs is None):
         raise ValueError("指定监测子集或固定轮次，两者只能选一项")
@@ -165,7 +170,7 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
     order = torch.Generator().manual_seed(seed + 1000)
     aug = torch.Generator().manual_seed(seed + 2000)
     shifts = torch.Generator().manual_seed(seed + 3000)
-    model = make_model(stage, X.shape[1], sources=sources, backbone=backbone)
+    model = make_model(stage, X.shape[1], sources=sources, backbone=backbone, guidance=guidance)
     scal = StandardScaler().fit(X[fit]) if model.tab is not None else None
     def T(v):
         return torch.as_tensor(v, dtype=torch.float32)
@@ -200,8 +205,13 @@ def train_stage(stage, tiles, bank, X, y, fit, seed, *, monitor=None, epochs=Non
                     batch[use] = bank[batch_ids[use], pick[use]]
                 batch[flip] = batch[flip].flip((2, 5))
             optimizer.zero_grad(set_to_none=True)
-            logits = model(batch, x[idx])
-            loss = balanced_focal(logits, labels[idx], ratio) if level == 4 else bce(logits, labels[idx])
+            if model.aux_heads is not None:
+                outputs = model(batch, x[idx], return_aux=True)
+                logits = outputs[0]  # report the same main BCE in every arm
+                loss = supervised_loss(outputs, labels[idx], bce)
+            else:
+                logits = model(batch, x[idx])
+                loss = balanced_focal(logits, labels[idx], ratio) if level == 4 else bce(logits, labels[idx])
             loss.backward()
             if level:
                 nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)

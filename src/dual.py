@@ -56,6 +56,7 @@ class Encoder(nn.Module):
                                  nn.BatchNorm3d(16), nn.SiLU(), nn.Conv3d(16, 16, 1))
         self.gate = nn.Sequential(nn.AdaptiveAvgPool3d(1), nn.Conv3d(16, 4, 1),
                                   nn.SiLU(), nn.Conv3d(4, 16, 1), nn.Sigmoid())
+        self.roi_gain = None
 
     def forward(self, image):
         # Equivalent to a 1xPxP convolution with stride 1xPxP. Keep the
@@ -64,6 +65,10 @@ class Encoder(nn.Module):
         z = self.spatial(self.stem(self.project(x).movedim(-1, 1) / 70))
         z = z + self.res(z) * self.gate(z)
         mask = nn.functional.adaptive_avg_pool3d(x[..., self.area:].mean(-1).unsqueeze(1), z.shape[2:])
+        if self.roi_gain is not None:
+            # tile_views packs mask values as 0 and 70. Use fractional
+            # coverage for attention while keeping the original pooling.
+            z = z * self.roi_gain(z, mask / 70)
         dims = (2, 3, 4)
         focus = (z * mask).sum(dims) / mask.sum(dims).clamp_min(1e-8)
         return torch.cat((z.mean(dims), focus), 1)
@@ -96,8 +101,9 @@ class DualFusion(nn.Module):
         self.attention = nn.Sequential(nn.Linear(96, 16), nn.SiLU(), nn.Linear(16, 3),
                                        FusionGain("branch"))
         self.classify = nn.Sequential(nn.Dropout(.35), nn.Linear(96, 1))
+        self.aux_heads = None
 
-    def forward(self, images, features):
+    def forward(self, images, features, *, return_aux=False):
         # A missing branch has no parameters and is absent from both the
         # gate input and the classifier. Keep the other coordinates fixed.
         if images is None:
@@ -108,4 +114,9 @@ class DualFusion(nn.Module):
                  for module, value in ((self.head_view, head), (self.lesion, local), (self.tab, features))]
         z = torch.stack(parts, dim=1)
         gain = self.attention(z.flatten(1))
-        return self.classify((gain * z).flatten(1)).squeeze(1)
+        main = self.classify((gain * z).flatten(1)).squeeze(1)
+        if return_aux:
+            if self.aux_heads is None:
+                raise ValueError("此模型未配置辅助分类头")
+            return main, self.aux_heads[0](parts[0]).squeeze(1), self.aux_heads[1](parts[1]).squeeze(1)
+        return main
