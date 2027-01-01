@@ -1,6 +1,27 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新比较请打开 [Classical_vs_DualC.ipynb](Classical_vs_DualC.ipynb)。** 前期实验包括[FiLM 位置与层级](DualC_FiLM_Placement.ipynb)、[FiLM 与辅助头](DualC_FiLM.ipynb)、[空间注意力及辅助头](DualC_Guidance.ipynb)、[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**课程作业入口为 [Final_Project.ipynb](Final_Project.ipynb)。** 单份中文报告含完整的主实验代码、架构图和已执行结果。将 notebook 与原始 `data/` 置于同一目录，安装依赖后重启内核并全部运行。无需项目模块、缓存或外部图片。前期方案按 Git 记录作为探索表格保留，运行时从原始数据重训三种传统方法与五个网络配置。
+
+## 最终实验 · B + Global FiLM
+
+![双视野与全局调制的网络架构](results/final/Global_FiLM.png)
+
+用同一组影像与手工特征比较两个信息入口。四组均在固定五折与三个种子上独立训练。FiLM only 仍读取 22 项标准化手工特征，只去掉末端嵌入。T only 作为额外的纯手工特征网络参照。
+
+| 网络 | 末端 T | 全局调制 | 验证 AUC | 验证 AP | 测试 AUC | 测试 AP |
+|:--|:--:|:--:|--:|--:|--:|--:|
+| GL | 关 | 关 | 0.8891 | 0.7625 | 0.8615 | 0.7170 |
+| B | 开 | 关 | 0.9187 | 0.8374 | 0.8919 | 0.7991 |
+| FiLM only | 关 | 开 | 0.9216 | 0.8433 | 0.8968 | 0.7994 |
+| **B + Global FiLM** | 开 | 开 | **0.9256** | **0.8667** | **0.8980** | **0.8056** |
+
+缺少末端 T 时全局调制的平均验证 AUC 增量为 0.0324，已有末端 T 时为 0.0069。两种入口的收益部分重叠。主模型与随机森林的测试 AUC 差为 −0.0008，95% 配对自助区间为 [−0.0203, 0.0212]。验证集保留原 +Balance 的阶段性预选身份。测试集已经多次使用，结论仅限本项目方法比较。
+
+[全部指标](results/final/summary.csv) · [四组消融差值](results/final/deltas.csv) · [逐折结果](results/final/folds.csv) · [逐种子重训](results/final/test.csv) · [配对区间](results/final/ci.csv) · [矢量架构图](results/final/Global_FiLM.svg)
+
+## 前期实验索引
+
+开发版记录包括[传统方法三种子复核](Classical_vs_DualC.ipynb)、[FiLM 位置与层级](DualC_FiLM_Placement.ipynb)、[FiLM 与辅助头](DualC_FiLM.ipynb)、[空间注意力及辅助头](DualC_Guidance.ipynb)、[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
 
 ## 传统方法与神经网络的三种子比较
 
@@ -274,31 +295,33 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。最新比较从头执行传统模型的 90 次折内拟合和 9 次全量重训，读取提交包中 results/ 下首版传统基线、stability 和 film_placement 的汇总表，用于复核与横向比较。FiLM 位置实验从头执行 90 次折内训练和 18 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。最终报告从头执行 165 次折内拟合、24 次全量重训和 2,000 次配对重采样。以下旧实验的源文件和结果目录保留在开发仓库中。FiLM 位置实验从头执行 90 次折内训练和 18 次全量重训，不依赖之前的结果表。旧版卷积对照读取仓库中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab Classical_vs_DualC.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab Final_Project.ipynb
 ```
 
-在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
+在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，最终报告不依赖 `src/`。以下是 Windows PowerShell 方式。
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab Classical_vs_DualC.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab Final_Project.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新比较在本机已有手工特征缓存时耗时约 16 秒。FiLM 位置实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，FiLM 位置实验耗时约 2 小时 30 分钟，前一版 FiLM 实验耗时约 1 小时 48 分钟，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。最终报告只更新 notebook 输出，本机 8 线程 CPU 从原始数据执行约 114 分钟，建议保留至少 16 GB 内存。旧版传统对比在本机已有手工特征缓存时耗时约 16 秒。FiLM 位置实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，FiLM 位置实验耗时约 2 小时 30 分钟，前一版 FiLM 实验耗时约 1 小时 48 分钟，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 Classical_vs_DualC.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=10800 Final_Project.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── Final_Project.ipynb        单文件实验报告与主实验复现入口
+├── scripts/                   架构图与历史汇总图的制图脚本
 ├── Classical_vs_DualC.ipynb   三种传统基线与八组神经网络的同种子比较
 ├── DualC_FiLM_Placement.ipynb 非对称与多层 FiLM 的六组配对实验
 ├── DualC_FiLM.ipynb           条件特征调制配对实验与关闭调制诊断
@@ -336,7 +359,7 @@ MAI_Project/
 └── AI_USAGE.md
 ```
 
-每个类别目录内使用 `<编号>_ncct.nii.gz` 和 `<编号>_ncct-roi.nii.gz` 配对。读取时要求三维 LPS 轴向排列，空间单位为毫米，ROI 正值表示病灶。代码不修改源文件。缓存根据源文件路径、大小、修改时间及预处理源码识别是否可复用，保存独立样本的数值特征、图像块与缩放后的全体积。重新执行会重新拟合全部模型。数据及缓存均不纳入 Git。
+每个类别目录内使用 `<编号>_ncct.nii.gz` 和 `<编号>_ncct-roi.nii.gz` 配对。读取时要求三维 LPS 轴向排列，空间单位为毫米，ROI 正值表示病灶。代码不修改源文件。前期开发版缓存根据源文件路径、大小、修改时间及预处理源码识别是否可复用，保存独立样本的数值特征、图像块与缩放后的全体积。重新执行会重新拟合全部模型。数据及缓存均不纳入 Git。
 
 ## 前期高分辨率实验
 
