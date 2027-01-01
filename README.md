@@ -1,6 +1,43 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_FiLM.ipynb](DualC_FiLM.ipynb)。** 前期实验包括[空间注意力及辅助头](DualC_Guidance.ipynb)、[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**最新实验请打开 [DualC_FiLM_Placement.ipynb](DualC_FiLM_Placement.ipynb)。** 前期实验包括[FiLM 与辅助头](DualC_FiLM.ipynb)、[空间注意力及辅助头](DualC_Guidance.ipynb)、[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## 非对称 FiLM 与多层 FiLM
+
+固定原始 3D CNN、B 残差门控、+Aug 训练策略和完整 GLT 输入。六组都保留末端手工特征分支，均不带辅助头。仅调制全局或局部时，另一路仍正常提取影像特征。双路两层使用四组独立的调制参数。
+
+下表报告固定分层五折、三个训练种子（2026、3407、7919）的结果。验证 AUC 的 ± 表示三个五折均值的样本标准差。测试指标为各模型全量重训三次的均值。
+
+| 调制位置 | 新增参数 | 验证 AUC | 验证 AP | 测试 AUC | 测试 AP | 测试平衡准确率 | CVST 召回率 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| B 无调制 | 0 | 0.9187 ± 0.0070 | 0.8374 | 0.8919 | 0.7991 | 79.15% | 70.51% |
+| E 双路浅层（上一版） | 1,056 | 0.9224 ± 0.0050 | 0.8661 | 0.8979 | 0.8121 | 82.09% | 73.08% |
+| G 仅全局浅层 | 528 | **0.9256 ± 0.0071** | 0.8667 | 0.8980 | 0.8056 | 83.14% | 76.28% |
+| L 仅局部浅层 | 528 | 0.9131 ± 0.0034 | 0.8470 | 0.8928 | 0.8105 | 81.70% | 70.51% |
+| D 双路深层 | 1,408 | 0.9238 ± 0.0021 | 0.8534 | 0.8974 | 0.8098 | 83.35% | 76.92% |
+| M 双路两层 | 2,464 | 0.9253 ± 0.0037 | **0.8680** | 0.8915 | 0.8072 | 79.33% | 66.67% |
+
+**非对称调制。** G 与 L 参数量相同，三个种子下 G 的验证 AUC 均更高，均值相差 0.0124。相对 E，G 的 FiLM 参数减半，验证 AUC 提高 0.0031，AP 提高 0.0006。L 相对 E 的验证 AUC 和 AP 在三个种子下均下降。这里比较的是手工特征调制的位置，无法据此判断局部影像分支是否应该删除。
+
+**多层调制。** M 相对 E 的验证 AUC 两次提高、一次持平，均值提高 0.0029，AP 提高 0.0019。若仅改为第二层调制，D 相对 E 的验证 AUC 提高 0.0013，AP 下降 0.0127。M 与 G 的验证 AUC 均值相差约 0.0002，现有划分不足以认定其中一组更优。
+
+### 增益是否集中在某一折？
+
+下表先在同一折内对三个种子的 AUC 差取均值。末列依次略去一折，计算剩余四折均值的范围。这项事后检查只使用已保存的折外汇总结果，所有主指标仍包含五折。
+
+| 配对差 | 第 1 折 | 第 2 折 | 第 3 折 | 第 4 折 | 第 5 折 | 四折均值范围 |
+|:--|--:|--:|--:|--:|--:|--:|
+| G − E | −0.0067 | 0.0000 | −0.0367 | +0.0567 | +0.0022 | −0.0103 至 +0.0131 |
+| G − L | 0.0000 | −0.0011 | −0.0422 | +0.0900 | +0.0156 | −0.0069 至 +0.0261 |
+| M − E | −0.0011 | +0.0011 | +0.0122 | +0.0022 | 0.0000 | +0.0006 至 +0.0039 |
+
+G 的优势受第 4 折影响明显，略去该折时 G − E 变为 −0.0103。M − E 的四折均值始终为正，但增量很小。建议保留 E 作为研究基准，G 作为轻量方案，M 用于进一步验证多层调制的收益。+Balance 仍是原训练集预选模型。
+
+**测试复核。** G 与 E 的测试 AUC 接近。M 相对 E 的测试 AUC 在三个种子下均下降，平均漏判由 14.0 增至 17.3 例。各模型使用独立确定的训练集折外阈值，漏判数也会受阈值影响。Test 已多次使用，仅作描述性复核。
+
+![各训练种子下七组配对的 AUC 和 AP 变化](results/film_placement/01_changes.png)
+
+[验证汇总](results/film_placement/validation_summary.csv) · [逐折差值](results/film_placement/paired_folds.csv) · [逐种子差值](results/film_placement/paired_validation.csv) · [学习曲线](results/film_placement/02_curves.png) · [临时关闭调制](results/film_placement/bypass.csv) · [测试汇总](results/film_placement/test_summary.csv) · [错误计数](results/film_placement/03_errors.png)
 
 ## FiLM 条件特征调制
 
@@ -200,10 +237,10 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。FiLM 实验从头执行 60 次折内训练和 12 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。FiLM 位置实验从头执行 90 次折内训练和 18 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM_Placement.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -212,19 +249,20 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM_Placement.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，FiLM 实验耗时约 1 小时 48 分钟，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，FiLM 位置实验耗时约 2 小时 30 分钟，前一版 FiLM 实验耗时约 1 小时 48 分钟，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_FiLM.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_FiLM_Placement.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── DualC_FiLM_Placement.ipynb 非对称与多层 FiLM 的六组配对实验
 ├── DualC_FiLM.ipynb           条件特征调制配对实验与关闭调制诊断
 ├── DualC_Guidance.ipynb       ROI 空间注意力和辅助头的单独及组合对照
 ├── DualC_Encoders.ipynb       轻量残差和多尺度三维编码器对照
