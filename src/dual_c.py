@@ -19,6 +19,14 @@ from .training import EarlyStop, learning_rate
 STAGES = ("C", "+Train", "+Aug", "+Conv", "+Balance")
 NO_CONV = "Balance - Conv"
 FUSION_MODES = {"A Channel": "channel", "B Residual": "residual"}
+# Views modulated immediately after the first and second spatial norms.
+FILM_LAYOUTS = {
+    "dual_early": ("GL", ""),
+    "global_early": ("G", ""),
+    "local_early": ("L", ""),
+    "dual_late": ("", "GL"),
+    "dual_both": ("GL", "GL"),
+}
 
 
 def training_level(stage):
@@ -35,6 +43,10 @@ def make_model(stage, n_features, *, sources="GLT", backbone="Original", guidanc
         raise ValueError("特征来源须为 G、L、T 按此顺序组成的非空子集")
     if sources != "GLT" and stage != "B Residual":
         raise ValueError("特征来源消融仅用于 B Residual")
+    if film is True:  # Preserve the original FiLM experiment.
+        film = "dual_early"
+    if film is not False and (not isinstance(film, str) or film not in FILM_LAYOUTS):
+        raise ValueError(f"未知 FiLM 位置 {film}")
     if film and (sources != "GLT" or stage != "B Residual"):
         raise ValueError("FiLM 需要 B Residual 的完整 GLT 输入")
     if backbone != "Original" and (stage != "B Residual" or sources == "T"):
@@ -70,9 +82,13 @@ def make_model(stage, n_features, *, sources="GLT", backbone="Original", guidanc
     if guidance != "Original":
         configure_guidance(net, guidance)
     if film:
+        early, late = FILM_LAYOUTS[film]
         with torch.random.fork_rng(devices=[]):
-            for encoder in (net.head_view, net.lesion):
-                encoder.film = FiLM(n_features, encoder.spatial[1].num_channels)
+            for view, encoder in zip("GL", (net.head_view, net.lesion)):
+                if view in early:
+                    encoder.film = FiLM(n_features, encoder.spatial.get_submodule("1").num_channels)
+                if view in late:
+                    encoder.film_late = FiLM(n_features, encoder.spatial.get_submodule("4").num_channels)
     # Drop encoders only after initialization to pair common weights and RNG.
     for code, name in zip("GLT", ("head_view", "lesion", "tab")):
         if code not in sources:

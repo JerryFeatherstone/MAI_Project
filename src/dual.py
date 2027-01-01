@@ -70,20 +70,23 @@ class Encoder(nn.Module):
                                   nn.SiLU(), nn.Conv3d(4, 16, 1), nn.Sigmoid())
         self.roi_gain = None
         self.film = None
+        self.film_late = None
 
     def forward(self, image, condition=None):
         # Equivalent to a 1xPxP convolution with stride 1xPxP. Keep the
         # pixel order inside each tile, translating to a matrix multiply.
         x = image.flatten(4).float()
         z = self.stem(self.project(x).movedim(-1, 1) / 70)
-        if self.film is None or condition is None:
+        if condition is None or (self.film is None and self.film_late is None):
             z = self.spatial(z)
         else:
-            # Modulate after the first spatial GroupNorm and before SiLU.
-            for i, layer in enumerate(self.spatial):
+            # Original GroupNorm names persist even if a context block is inserted.
+            for name, layer in self.spatial.named_children():
                 z = layer(z)
-                if i == 1:
+                if name == "1" and self.film is not None:
                     z = self.film(z, condition)
+                elif name == "4" and self.film_late is not None:
+                    z = self.film_late(z, condition)
         z = z + self.res(z) * self.gate(z)
         mask = nn.functional.adaptive_avg_pool3d(x[..., self.area:].mean(-1).unsqueeze(1), z.shape[2:])
         if self.roi_gain is not None:
