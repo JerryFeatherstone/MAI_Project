@@ -670,242 +670,298 @@ L 972 192.24
 " clip-path="url(#pc6cc486b5f)" style="fill: none; stroke: #123145; stroke-width: 1.75; stroke-linecap: round"/>
    </g>
    <g id="text_1">
-    <!-- B + Global FiLM -->
-    <g style="fill: #123145" transform="translate(54 49.30965) scale(0.2736 -0.2736)">
+    <!-- 手工特征引导的双视野三维分类网络 -->
+    <g style="fill: #123145" transform="translate(54 49.294688) scale(0.2736 -0.2736)">
      <defs>
-      <path id="DejaVuSans-Bold-42" d="M 2456 2859
-Q 2741 2859 2887 2984
-Q 3034 3109 3034 3353
-Q 3034 3594 2887 3720
-Q 2741 3847 2456 3847
-L 1791 3847
-L 1791 2859
-L 2456 2859
-z
-M 2497 819
-Q 2859 819 3042 972
-Q 3225 1125 3225 1434
-Q 3225 1738 3044 1889
-Q 2863 2041 2497 2041
-L 1791 2041
-L 1791 819
-L 2497 819
-z
-M 3616 2497
-Q 4003 2384 4215 2081
-Q 4428 1778 4428 1338
-Q 4428 663 3972 331
-Q 3516 0 2584 0
-L 588 0
-L 588 4666
-L 2394 4666
-Q 3366 4666 3802 4372
-Q 4238 4078 4238 3431
-Q 4238 3091 4078 2852
-Q 3919 2613 3616 2497
-z
-" transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-20" transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-2b" d="M 3053 4013
-L 3053 2375
-L 4684 2375
-L 4684 1638
-L 3053 1638
-L 3053 0
-L 2309 0
-L 2309 1638
-L 678 1638
-L 678 2375
-L 2309 2375
-L 2309 4013
-L 3053 4013
+      <path id="MicrosoftYaHei-Bold-624b" d="M 106 1891
+L 2863 1891
+L 2863 2641
+L 563 2641
+L 563 3466
+L 2863 3466
+L 2863 4200
+L 681 4128
+Q 613 4459 475 4972
+Q 3881 5016 5663 5153
+L 5938 4328
+L 3806 4234
+L 3806 3466
+L 5850 3466
+L 5850 2641
+L 3806 2641
+L 3806 1891
+L 6300 1891
+L 6300 1047
+L 3806 1047
+L 3806 291
+Q 3806 -9 3692 -243
+Q 3578 -478 3354 -597
+Q 3131 -716 2976 -742
+Q 2822 -769 1638 -791
+Q 1525 -259 1425 153
+Q 2069 103 2419 103
+Q 2863 103 2863 566
+L 2863 1047
+L 106 1047
+L 106 1891
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-47" d="M 4781 347
-Q 4331 128 3847 18
-Q 3363 -91 2847 -91
-Q 1681 -91 1000 561
-Q 319 1213 319 2328
-Q 319 3456 1012 4103
-Q 1706 4750 2913 4750
-Q 3378 4750 3804 4662
-Q 4231 4575 4609 4403
-L 4609 3438
-Q 4219 3659 3833 3768
-Q 3447 3878 3059 3878
-Q 2341 3878 1952 3476
-Q 1563 3075 1563 2328
-Q 1563 1588 1938 1184
-Q 2313 781 3003 781
-Q 3191 781 3352 804
-Q 3513 828 3641 878
-L 3641 1784
-L 2906 1784
-L 2906 2591
-L 4781 2591
-L 4781 347
+      <path id="MicrosoftYaHei-Bold-5de5" d="M 163 384
+L 2675 384
+L 2675 3966
+L 500 3966
+L 500 4853
+L 5925 4853
+L 5925 3966
+L 3700 3966
+L 3700 384
+L 6244 384
+L 6244 -503
+L 163 -503
+L 163 384
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-6c" d="M 538 4863
-L 1656 4863
-L 1656 0
-L 538 0
-L 538 4863
+      <path id="MicrosoftYaHei-Bold-7279" d="M 206 922
+L 94 1809
+L 1175 1988
+L 1175 3209
+L 763 3209
+Q 697 2747 606 2316
+Q 369 2466 88 2597
+Q 281 3603 350 4778
+L 919 4722
+Q 897 4359 863 4016
+L 1175 4016
+L 1175 5291
+L 1938 5291
+L 1938 4016
+L 2300 4016
+L 2300 3209
+L 1938 3209
+L 1938 2128
+L 2344 2209
+Q 2319 1859 2331 1372
+L 1938 1297
+L 1938 -834
+L 1175 -834
+L 1175 1144
+Q 663 1034 206 922
+z
+M 2363 3309
+L 3863 3309
+L 3863 3828
+L 2613 3828
+L 2613 4578
+L 3863 4578
+L 3863 5291
+L 4725 5291
+L 4725 4578
+L 6013 4578
+L 6013 3828
+L 4725 3828
+L 4725 3309
+L 6306 3309
+L 6306 2559
+L 2363 2559
+L 2363 3309
+z
+M 2556 966
+L 2984 1278
+L 2469 1278
+L 2469 2028
+L 4738 2028
+L 4738 2428
+L 5600 2428
+L 5600 2028
+L 6225 2028
+L 6225 1278
+L 5600 1278
+L 5600 347
+Q 5600 -131 5414 -403
+Q 5228 -675 4918 -751
+Q 4609 -828 3681 -828
+Q 3581 -284 3506 -3
+Q 3956 -41 4281 -41
+Q 4738 -41 4738 491
+L 4738 1278
+L 3278 1278
+Q 3628 913 3981 497
+L 3344 3
+Q 2963 522 2556 966
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-6f" d="M 2203 2784
-Q 1831 2784 1636 2517
-Q 1441 2250 1441 1747
-Q 1441 1244 1636 976
-Q 1831 709 2203 709
-Q 2569 709 2762 976
-Q 2956 1244 2956 1747
-Q 2956 2250 2762 2517
-Q 2569 2784 2203 2784
+      <path id="MicrosoftYaHei-Bold-5f81" d="M 1456 5353
+L 2213 4834
+Q 1369 3791 438 3016
+Q 313 3547 131 4003
+Q 863 4603 1456 5353
 z
-M 2203 3584
-Q 3106 3584 3614 3096
-Q 4122 2609 4122 1747
-Q 4122 884 3614 396
-Q 3106 -91 2203 -91
-Q 1297 -91 786 396
-Q 275 884 275 1747
-Q 275 2609 786 3096
-Q 1297 3584 2203 3584
+M 1988 241
+L 2575 241
+L 2575 3397
+L 3413 3397
+L 3413 241
+L 4125 241
+L 4125 4116
+L 2400 4116
+L 2400 4916
+L 6225 4916
+L 6225 4116
+L 4975 4116
+L 4975 2728
+L 6075 2728
+L 6075 1941
+L 4975 1941
+L 4975 241
+L 6300 241
+L 6300 -559
+L 1988 -559
+L 1988 241
 z
-" transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-62" d="M 2400 722
-Q 2759 722 2948 984
-Q 3138 1247 3138 1747
-Q 3138 2247 2948 2509
-Q 2759 2772 2400 2772
-Q 2041 2772 1848 2508
-Q 1656 2244 1656 1747
-Q 1656 1250 1848 986
-Q 2041 722 2400 722
-z
-M 1656 2988
-Q 1888 3294 2169 3439
-Q 2450 3584 2816 3584
-Q 3463 3584 3878 3070
-Q 4294 2556 4294 1747
-Q 4294 938 3878 423
-Q 3463 -91 2816 -91
-Q 2450 -91 2169 54
-Q 1888 200 1656 506
-L 1656 0
-L 538 0
-L 538 4863
-L 1656 4863
-L 1656 2988
+M 1606 3622
+L 2356 3159
+Q 2031 2678 1681 2250
+L 1681 -797
+L 844 -797
+L 844 1322
+Q 597 1081 344 859
+Q 219 1441 88 1878
+Q 988 2709 1606 3622
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-61" d="M 2106 1575
-Q 1756 1575 1579 1456
-Q 1403 1338 1403 1106
-Q 1403 894 1545 773
-Q 1688 653 1941 653
-Q 2256 653 2472 879
-Q 2688 1106 2688 1447
-L 2688 1575
-L 2106 1575
+      <path id="MicrosoftYaHei-Bold-5f15" d="M 4769 5209
+L 5688 5209
+L 5688 -778
+L 4769 -778
+L 4769 5209
 z
-M 3816 1997
-L 3816 0
-L 2688 0
-L 2688 519
-Q 2463 200 2181 54
-Q 1900 -91 1497 -91
-Q 953 -91 614 226
-Q 275 544 275 1050
-Q 275 1666 698 1953
-Q 1122 2241 2028 2241
-L 2688 2241
-L 2688 2328
-Q 2688 2594 2478 2717
-Q 2269 2841 1825 2841
-Q 1466 2841 1156 2769
-Q 847 2697 581 2553
-L 581 3406
-Q 941 3494 1303 3539
-Q 1666 3584 2028 3584
-Q 2975 3584 3395 3211
-Q 3816 2838 3816 1997
+M 1350 1991
+L 3700 1991
+L 3597 375
+Q 3566 -47 3402 -311
+Q 3238 -575 2947 -676
+Q 2656 -778 1206 -778
+Q 1094 -303 950 128
+Q 1425 103 1897 103
+Q 2278 103 2417 161
+Q 2556 219 2603 356
+Q 2650 494 2694 1184
+L 356 1184
+L 563 3484
+L 2763 3484
+L 2763 4197
+L 381 4197
+L 381 5003
+L 3681 5003
+L 3681 2678
+L 1400 2678
+L 1350 1991
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-46" d="M 588 4666
-L 3834 4666
-L 3834 3756
-L 1791 3756
-L 1791 2888
-L 3713 2888
-L 3713 1978
-L 1791 1978
-L 1791 0
-L 588 0
-L 588 4666
+      <path id="MicrosoftYaHei-Bold-5bfc" d="M 2038 2703
+L 4850 2703
+Q 5103 2703 5250 2793
+Q 5397 2884 5437 3054
+Q 5478 3225 5531 3678
+Q 5800 3578 6294 3434
+Q 6159 2741 6089 2531
+Q 6019 2322 5878 2198
+Q 5738 2075 5514 2014
+Q 5291 1953 4988 1953
+L 1875 1953
+Q 675 1953 675 3041
+L 675 5091
+L 5419 5091
+L 5419 3191
+L 1550 3191
+L 1550 3128
+Q 1550 2703 2038 2703
+z
+M 1550 4347
+L 1550 3878
+L 4544 3878
+L 4544 4347
+L 1550 4347
+z
+M 1194 572
+L 1375 766
+L 94 766
+L 94 1541
+L 4325 1541
+L 4325 1816
+L 5200 1816
+L 5200 1541
+L 6313 1541
+L 6313 766
+L 5200 766
+L 5200 241
+Q 5200 -219 4964 -473
+Q 4728 -728 4312 -759
+Q 3897 -791 3119 -791
+Q 3006 -297 2900 47
+Q 3516 9 3844 9
+Q 4331 9 4325 484
+L 4325 766
+L 2081 766
+Q 2363 531 2656 266
+L 2119 -303
+Q 1694 116 1194 572
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-69" d="M 538 3500
-L 1656 3500
-L 1656 0
-L 538 0
-L 538 3500
+      <path id="MicrosoftYaHei-Bold-7684" d="M 1250 5303
+L 2181 5159
+L 1900 4309
+L 2963 4309
+L 2963 3091
+Q 3466 3934 3925 5316
+L 4788 5091
+Q 4650 4675 4494 4278
+L 6106 4278
+L 6034 681
+Q 6019 100 5937 -133
+Q 5856 -366 5684 -512
+Q 5513 -659 5205 -712
+Q 4897 -766 3863 -766
+Q 3769 -216 3625 178
+Q 4088 141 4609 141
+Q 4759 141 4868 175
+Q 4978 209 5048 279
+Q 5119 350 5144 437
+Q 5169 525 5184 1206
+L 5213 2484
+Q 5225 3081 5225 3453
+L 4138 3453
+Q 3931 3016 3700 2603
+Q 3403 2797 2963 2988
+L 2963 -734
+L 2094 -734
+L 2094 -284
+L 1206 -284
+L 1206 -772
+L 338 -772
+L 338 4309
+L 997 4309
+Q 1178 4922 1250 5303
 z
-M 538 4863
-L 1656 4863
-L 1656 3950
-L 538 3950
-L 538 4863
+M 2094 3491
+L 1206 3491
+L 1206 2422
+L 2094 2422
+L 2094 3491
+z
+M 1206 534
+L 2094 534
+L 2094 1603
+L 1206 1603
+L 1206 534
+z
+M 3944 2703
+Q 4394 2166 4913 1397
+L 4125 872
+Q 3650 1653 3219 2203
+L 3944 2703
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-4c" d="M 588 4666
-L 1791 4666
-L 1791 909
-L 3903 909
-L 3903 0
-L 588 0
-L 588 4666
-z
-" transform="scale(0.015625)"/>
-      <path id="DejaVuSans-Bold-4d" d="M 588 4666
-L 2119 4666
-L 3181 2169
-L 4250 4666
-L 5778 4666
-L 5778 0
-L 4641 0
-L 4641 3413
-L 3566 897
-L 2803 897
-L 1728 3413
-L 1728 0
-L 588 0
-L 588 4666
-z
-" transform="scale(0.015625)"/>
-     </defs>
-     <use xlink:href="#DejaVuSans-Bold-42"/>
-     <use xlink:href="#DejaVuSans-Bold-20" transform="translate(76.220703 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-2b" transform="translate(111.035156 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-20" transform="translate(194.824219 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-47" transform="translate(229.638672 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-6c" transform="translate(311.71875 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-6f" transform="translate(345.996094 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-62" transform="translate(414.697266 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-61" transform="translate(486.279297 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-6c" transform="translate(553.759766 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-20" transform="translate(588.037109 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-46" transform="translate(622.851562 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-69" transform="translate(691.162109 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-4c" transform="translate(725.439453 0)"/>
-     <use xlink:href="#DejaVuSans-Bold-4d" transform="translate(789.160156 0)"/>
-    </g>
-   </g>
-   <g id="text_2">
-    <!-- 双视野三维分类网络 -->
-    <g style="fill: #123145" transform="translate(309.6 48.105) scale(0.2304 -0.2304)">
-     <defs>
       <path id="MicrosoftYaHei-Bold-53cc" d="M 6050 4903
 Q 6006 2691 5013 1119
 Q 5559 422 6338 -84
@@ -1345,18 +1401,25 @@ L 3781 3972
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#MicrosoftYaHei-Bold-53cc"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-89c6" transform="translate(100 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-91ce" transform="translate(200 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-4e09" transform="translate(300 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-7ef4" transform="translate(400 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-5206" transform="translate(500 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-7c7b" transform="translate(600 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-7f51" transform="translate(700 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-7edc" transform="translate(800 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-624b"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5de5" transform="translate(100 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-7279" transform="translate(200 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5f81" transform="translate(300 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5f15" transform="translate(400 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5bfc" transform="translate(500 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-7684" transform="translate(600 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-53cc" transform="translate(700 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-89c6" transform="translate(800 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-91ce" transform="translate(900 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-4e09" transform="translate(1000 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-7ef4" transform="translate(1100 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5206" transform="translate(1200 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-7c7b" transform="translate(1300 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-7f51" transform="translate(1400 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-7edc" transform="translate(1500 0)"/>
     </g>
    </g>
-   <g id="text_3">
+   <g id="text_2">
     <!-- 输入为同一次检查的 NCCT、已有 ROI 及 22 项手工特征。张量尺寸按通道 × 深度 × 高 × 宽标注。 -->
     <g style="fill: #506b7b" transform="translate(54.72 78.647344) scale(0.1368 -0.1368)">
      <defs>
@@ -3009,7 +3072,7 @@ z
      <use xlink:href="#MicrosoftYaHei-3002" transform="translate(4309.867188 0)"/>
     </g>
    </g>
-   <g id="text_4">
+   <g id="text_3">
     <!-- 22,521 -->
     <g style="fill: #123145" transform="translate(947.75805 45.436275) scale(0.2376 -0.2376)">
      <defs>
@@ -3092,7 +3155,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-31" transform="translate(316.308594 0)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_4">
     <!-- 全部参数 -->
     <g style="fill: #25475a" transform="translate(966.24 75.047344) scale(0.1368 -0.1368)">
      <defs>
@@ -3329,10 +3392,25 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-6570" transform="translate(300 0)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_5">
     <!-- +528 -->
     <g style="fill: #b7511e" transform="translate(1117.247288 45.436275) scale(0.2376 -0.2376)">
      <defs>
+      <path id="DejaVuSans-Bold-2b" d="M 3053 4013
+L 3053 2375
+L 4684 2375
+L 4684 1638
+L 3053 1638
+L 3053 0
+L 2309 0
+L 2309 1638
+L 678 1638
+L 678 2375
+L 2309 2375
+L 2309 4013
+L 3053 4013
+z
+" transform="scale(0.015625)"/>
       <path id="DejaVuSans-Bold-38" d="M 2228 2088
 Q 1891 2088 1709 1903
 Q 1528 1719 1528 1375
@@ -3379,7 +3457,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-38" transform="translate(222.949219 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_6">
     <!-- FiLM 参数 -->
     <g style="fill: #25475a" transform="translate(1119.667106 75.047344) scale(0.1368 -0.1368)">
      <defs>
@@ -3458,7 +3536,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-6570" transform="translate(372.705078 0)"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_7">
     <!-- G    全局视野 -->
     <g style="fill: #007e72" transform="translate(47.52 136.51875) scale(0.1728 -0.1728)">
      <defs>
@@ -3539,7 +3617,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-91ce" transform="translate(495.654297 0)"/>
     </g>
    </g>
-   <g id="text_9">
+   <g id="text_8">
     <!-- CT -->
     <g style="fill: #007e72" transform="translate(120.633919 187.374825) scale(0.1368 -0.1368)">
      <defs>
@@ -3580,10 +3658,11 @@ z
      <use xlink:href="#DejaVuSans-Bold-54" transform="translate(73.388672 0)"/>
     </g>
    </g>
-   <g id="text_10">
+   <g id="text_9">
     <!-- + ROI -->
     <g style="fill: #007e72" transform="translate(110.868919 206.417475) scale(0.1224 -0.1224)">
      <defs>
+      <path id="DejaVuSans-Bold-20" transform="scale(0.015625)"/>
       <path id="DejaVuSans-Bold-52" d="M 2297 2597
 Q 2675 2597 2839 2737
 Q 3003 2878 3003 3200
@@ -3648,7 +3727,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-49" transform="translate(280.615234 0)"/>
     </g>
    </g>
-   <g id="text_11">
+   <g id="text_10">
     <!-- 2 × 24 × 256² -->
     <g style="fill: #123145" transform="translate(54.511706 238.097475) scale(0.1224 -0.1224)">
      <defs>
@@ -3764,7 +3843,7 @@ L 179.267539 182.6
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #007e72; stroke: #007e72; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_12">
+   <g id="text_11">
     <!-- 4 × 4 分块投影 -->
     <g style="fill: #007e72" transform="translate(202.805775 158.243906) scale(0.1512 -0.1512)">
      <defs>
@@ -4001,7 +4080,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5f71" transform="translate(588.818359 0)"/>
     </g>
    </g>
-   <g id="text_13">
+   <g id="text_12">
     <!-- GN  +  SiLU -->
     <g style="fill: #25475a" transform="translate(218.7864 185.009063) scale(0.1296 -0.1296)">
      <defs>
@@ -4121,7 +4200,7 @@ z
      <use xlink:href="#MicrosoftYaHei-55" transform="translate(482.337891 0)"/>
     </g>
    </g>
-   <g id="text_14">
+   <g id="text_13">
     <!-- 8 × 24 × 64² -->
     <g style="fill: #123145" transform="translate(212.129887 210.017475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-38"/>
@@ -4148,7 +4227,7 @@ L 339.107539 182.6
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #007e72; stroke: #007e72; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_15">
+   <g id="text_14">
     <!-- 3D 卷积 1 -->
     <g style="fill: #007e72" transform="translate(380.868075 158.243906) scale(0.1512 -0.1512)">
      <defs>
@@ -4332,7 +4411,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-31" transform="translate(400.390625 0)"/>
     </g>
    </g>
-   <g id="text_16">
+   <g id="text_15">
     <!-- 步幅 2  +  GN -->
     <g style="fill: #25475a" transform="translate(374.55885 185.009063) scale(0.1296 -0.1296)">
      <defs>
@@ -4466,7 +4545,7 @@ z
      <use xlink:href="#MicrosoftYaHei-4e" transform="translate(555.126953 0)"/>
     </g>
    </g>
-   <g id="text_17">
+   <g id="text_16">
     <!-- 12 × 12 × 32² -->
     <g style="fill: #123145" transform="translate(368.791706 210.017475) scale(0.1224 -0.1224)">
      <defs>
@@ -4528,16 +4607,69 @@ L 500.387539 182.6
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #007e72; stroke: #007e72; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_18">
+   <g id="text_17">
     <!-- FiLM -->
     <g style="fill: #b7511e" transform="translate(538.149431 159.369525) scale(0.1656 -0.1656)">
+     <defs>
+      <path id="DejaVuSans-Bold-46" d="M 588 4666
+L 3834 4666
+L 3834 3756
+L 1791 3756
+L 1791 2888
+L 3713 2888
+L 3713 1978
+L 1791 1978
+L 1791 0
+L 588 0
+L 588 4666
+z
+" transform="scale(0.015625)"/>
+      <path id="DejaVuSans-Bold-69" d="M 538 3500
+L 1656 3500
+L 1656 0
+L 538 0
+L 538 3500
+z
+M 538 4863
+L 1656 4863
+L 1656 3950
+L 538 3950
+L 538 4863
+z
+" transform="scale(0.015625)"/>
+      <path id="DejaVuSans-Bold-4c" d="M 588 4666
+L 1791 4666
+L 1791 909
+L 3903 909
+L 3903 0
+L 588 0
+L 588 4666
+z
+" transform="scale(0.015625)"/>
+      <path id="DejaVuSans-Bold-4d" d="M 588 4666
+L 2119 4666
+L 3181 2169
+L 4250 4666
+L 5778 4666
+L 5778 0
+L 4641 0
+L 4641 3413
+L 3566 897
+L 2803 897
+L 1728 3413
+L 1728 0
+L 588 0
+L 588 4666
+z
+" transform="scale(0.015625)"/>
+     </defs>
      <use xlink:href="#DejaVuSans-Bold-46"/>
      <use xlink:href="#DejaVuSans-Bold-69" transform="translate(68.310547 0)"/>
      <use xlink:href="#DejaVuSans-Bold-4c" transform="translate(102.587891 0)"/>
      <use xlink:href="#DejaVuSans-Bold-4d" transform="translate(166.308594 0)"/>
     </g>
    </g>
-   <g id="text_19">
+   <g id="text_18">
     <!-- 逐通道调制 -->
     <g style="fill: #b7511e" transform="translate(527.76 185.009063) scale(0.1296 -0.1296)">
      <defs>
@@ -4883,7 +5015,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5236" transform="translate(400 0)"/>
     </g>
    </g>
-   <g id="text_20">
+   <g id="text_19">
     <!-- → SiLU -->
     <g style="fill: #123145" transform="translate(536.430038 210.21615) scale(0.1296 -0.1296)">
      <defs>
@@ -4967,7 +5099,7 @@ L 627.827539 182.6
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #007e72; stroke: #007e72; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_21">
+   <g id="text_20">
     <!-- 3D 卷积 2 -->
     <g style="fill: #007e72" transform="translate(669.948075 158.243906) scale(0.1512 -0.1512)">
      <defs>
@@ -5004,7 +5136,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-32" transform="translate(400.390625 0)"/>
     </g>
    </g>
-   <g id="text_22">
+   <g id="text_21">
     <!-- GN  +  SiLU -->
     <g style="fill: #25475a" transform="translate(668.7864 185.009063) scale(0.1296 -0.1296)">
      <use xlink:href="#MicrosoftYaHei-47"/>
@@ -5020,7 +5152,7 @@ z
      <use xlink:href="#MicrosoftYaHei-55" transform="translate(482.337891 0)"/>
     </g>
    </g>
-   <g id="text_23">
+   <g id="text_22">
     <!-- 16 × 6 × 16² -->
     <g style="fill: #123145" transform="translate(662.129887 210.017475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-31"/>
@@ -5047,7 +5179,7 @@ L 789.827539 182.6
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #007e72; stroke: #007e72; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_24">
+   <g id="text_23">
     <!-- 残差与池化 -->
     <g style="fill: #007e72" transform="translate(828 158.243906) scale(0.1512 -0.1512)">
      <defs>
@@ -5284,7 +5416,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5316" transform="translate(400 0)"/>
     </g>
    </g>
-   <g id="text_25">
+   <g id="text_24">
     <!-- 均值  +  ROI -->
     <g style="fill: #25475a" transform="translate(829.019925 185.009063) scale(0.1296 -0.1296)">
      <defs>
@@ -5406,7 +5538,7 @@ z
      <use xlink:href="#MicrosoftYaHei-49" transform="translate(538.181641 0)"/>
     </g>
    </g>
-   <g id="text_26">
+   <g id="text_25">
     <!-- 16 + 16 = 32 -->
     <g style="fill: #123145" transform="translate(821.472075 210.017475) scale(0.1224 -0.1224)">
      <defs>
@@ -5448,7 +5580,7 @@ L 948.947539 182.6
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #007e72; stroke: #007e72; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_27">
+   <g id="text_26">
     <!-- L    病灶视野 -->
     <g style="fill: #3168a6" transform="translate(47.52 486.43875) scale(0.1728 -0.1728)">
      <defs>
@@ -5566,14 +5698,14 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-91ce" transform="translate(473.828125 0)"/>
     </g>
    </g>
-   <g id="text_28">
+   <g id="text_27">
     <!-- CT -->
     <g style="fill: #3168a6" transform="translate(120.633919 537.294825) scale(0.1368 -0.1368)">
      <use xlink:href="#DejaVuSans-Bold-43"/>
      <use xlink:href="#DejaVuSans-Bold-54" transform="translate(73.388672 0)"/>
     </g>
    </g>
-   <g id="text_29">
+   <g id="text_28">
     <!-- + ROI -->
     <g style="fill: #3168a6" transform="translate(110.868919 556.337475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-2b"/>
@@ -5583,7 +5715,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-49" transform="translate(280.615234 0)"/>
     </g>
    </g>
-   <g id="text_30">
+   <g id="text_29">
     <!-- 2 × 16 × 256² -->
     <g style="fill: #123145" transform="translate(54.511706 588.017475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-32"/>
@@ -5611,7 +5743,7 @@ L 179.267539 532.52
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #3168a6; stroke: #3168a6; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_31">
+   <g id="text_30">
     <!-- 4 × 4 分块投影 -->
     <g style="fill: #3168a6" transform="translate(202.805775 508.163906) scale(0.1512 -0.1512)">
      <use xlink:href="#MicrosoftYaHei-Bold-34"/>
@@ -5626,7 +5758,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5f71" transform="translate(588.818359 0)"/>
     </g>
    </g>
-   <g id="text_32">
+   <g id="text_31">
     <!-- GN  +  SiLU -->
     <g style="fill: #25475a" transform="translate(218.7864 534.929062) scale(0.1296 -0.1296)">
      <use xlink:href="#MicrosoftYaHei-47"/>
@@ -5642,7 +5774,7 @@ z
      <use xlink:href="#MicrosoftYaHei-55" transform="translate(482.337891 0)"/>
     </g>
    </g>
-   <g id="text_33">
+   <g id="text_32">
     <!-- 8 × 16 × 64² -->
     <g style="fill: #123145" transform="translate(212.129887 559.937475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-38"/>
@@ -5669,7 +5801,7 @@ L 339.107539 532.52
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #3168a6; stroke: #3168a6; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_34">
+   <g id="text_33">
     <!-- 3D 卷积 1 -->
     <g style="fill: #3168a6" transform="translate(380.868075 508.163906) scale(0.1512 -0.1512)">
      <use xlink:href="#MicrosoftYaHei-Bold-33"/>
@@ -5681,7 +5813,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-31" transform="translate(400.390625 0)"/>
     </g>
    </g>
-   <g id="text_35">
+   <g id="text_34">
     <!-- 步幅 2  +  GN -->
     <g style="fill: #25475a" transform="translate(374.55885 534.929062) scale(0.1296 -0.1296)">
      <use xlink:href="#MicrosoftYaHei-6b65"/>
@@ -5697,7 +5829,7 @@ z
      <use xlink:href="#MicrosoftYaHei-4e" transform="translate(555.126953 0)"/>
     </g>
    </g>
-   <g id="text_36">
+   <g id="text_35">
     <!-- 12 × 8 × 32² -->
     <g style="fill: #123145" transform="translate(373.049888 559.937475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-31"/>
@@ -5724,7 +5856,7 @@ L 500.387539 532.52
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #3168a6; stroke: #3168a6; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_37">
+   <g id="text_36">
     <!-- SiLU -->
     <g style="fill: #3168a6" transform="translate(540.550575 522.05085) scale(0.1584 -0.1584)">
      <use xlink:href="#DejaVuSans-Bold-53"/>
@@ -5733,7 +5865,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-55" transform="translate(166.394531 0)"/>
     </g>
    </g>
-   <g id="text_38">
+   <g id="text_37">
     <!-- 无调制 -->
     <g style="fill: #25475a" transform="translate(540.72 547.889063) scale(0.1296 -0.1296)">
      <defs>
@@ -5912,7 +6044,7 @@ L 627.827539 532.52
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #3168a6; stroke: #3168a6; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_39">
+   <g id="text_38">
     <!-- 3D 卷积 2 -->
     <g style="fill: #3168a6" transform="translate(669.948075 508.163906) scale(0.1512 -0.1512)">
      <use xlink:href="#MicrosoftYaHei-Bold-33"/>
@@ -5924,7 +6056,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-32" transform="translate(400.390625 0)"/>
     </g>
    </g>
-   <g id="text_40">
+   <g id="text_39">
     <!-- GN  +  SiLU -->
     <g style="fill: #25475a" transform="translate(668.7864 534.929062) scale(0.1296 -0.1296)">
      <use xlink:href="#MicrosoftYaHei-47"/>
@@ -5940,7 +6072,7 @@ z
      <use xlink:href="#MicrosoftYaHei-55" transform="translate(482.337891 0)"/>
     </g>
    </g>
-   <g id="text_41">
+   <g id="text_40">
     <!-- 16 × 4 × 16² -->
     <g style="fill: #123145" transform="translate(662.129887 559.937475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-31"/>
@@ -5967,7 +6099,7 @@ L 789.827539 532.52
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #3168a6; stroke: #3168a6; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_42">
+   <g id="text_41">
     <!-- 残差与池化 -->
     <g style="fill: #3168a6" transform="translate(828 508.163906) scale(0.1512 -0.1512)">
      <use xlink:href="#MicrosoftYaHei-Bold-6b8b"/>
@@ -5977,7 +6109,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5316" transform="translate(400 0)"/>
     </g>
    </g>
-   <g id="text_43">
+   <g id="text_42">
     <!-- 均值  +  ROI -->
     <g style="fill: #25475a" transform="translate(829.019925 534.929062) scale(0.1296 -0.1296)">
      <use xlink:href="#MicrosoftYaHei-5747"/>
@@ -5992,7 +6124,7 @@ z
      <use xlink:href="#MicrosoftYaHei-49" transform="translate(538.181641 0)"/>
     </g>
    </g>
-   <g id="text_44">
+   <g id="text_43">
     <!-- 16 + 16 = 32 -->
     <g style="fill: #123145" transform="translate(821.472075 559.937475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-31"/>
@@ -6019,7 +6151,7 @@ L 948.947539 532.52
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #3168a6; stroke: #3168a6; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_45">
+   <g id="text_44">
     <!-- T    手工特征 -->
     <g style="fill: #b7511e" transform="translate(47.52 304.27875) scale(0.1728 -0.1728)">
      <defs>
@@ -6034,162 +6166,6 @@ L 3900 4841
 L 3900 3997
 z
 " transform="scale(0.015625)"/>
-      <path id="MicrosoftYaHei-Bold-624b" d="M 106 1891
-L 2863 1891
-L 2863 2641
-L 563 2641
-L 563 3466
-L 2863 3466
-L 2863 4200
-L 681 4128
-Q 613 4459 475 4972
-Q 3881 5016 5663 5153
-L 5938 4328
-L 3806 4234
-L 3806 3466
-L 5850 3466
-L 5850 2641
-L 3806 2641
-L 3806 1891
-L 6300 1891
-L 6300 1047
-L 3806 1047
-L 3806 291
-Q 3806 -9 3692 -243
-Q 3578 -478 3354 -597
-Q 3131 -716 2976 -742
-Q 2822 -769 1638 -791
-Q 1525 -259 1425 153
-Q 2069 103 2419 103
-Q 2863 103 2863 566
-L 2863 1047
-L 106 1047
-L 106 1891
-z
-" transform="scale(0.015625)"/>
-      <path id="MicrosoftYaHei-Bold-5de5" d="M 163 384
-L 2675 384
-L 2675 3966
-L 500 3966
-L 500 4853
-L 5925 4853
-L 5925 3966
-L 3700 3966
-L 3700 384
-L 6244 384
-L 6244 -503
-L 163 -503
-L 163 384
-z
-" transform="scale(0.015625)"/>
-      <path id="MicrosoftYaHei-Bold-7279" d="M 206 922
-L 94 1809
-L 1175 1988
-L 1175 3209
-L 763 3209
-Q 697 2747 606 2316
-Q 369 2466 88 2597
-Q 281 3603 350 4778
-L 919 4722
-Q 897 4359 863 4016
-L 1175 4016
-L 1175 5291
-L 1938 5291
-L 1938 4016
-L 2300 4016
-L 2300 3209
-L 1938 3209
-L 1938 2128
-L 2344 2209
-Q 2319 1859 2331 1372
-L 1938 1297
-L 1938 -834
-L 1175 -834
-L 1175 1144
-Q 663 1034 206 922
-z
-M 2363 3309
-L 3863 3309
-L 3863 3828
-L 2613 3828
-L 2613 4578
-L 3863 4578
-L 3863 5291
-L 4725 5291
-L 4725 4578
-L 6013 4578
-L 6013 3828
-L 4725 3828
-L 4725 3309
-L 6306 3309
-L 6306 2559
-L 2363 2559
-L 2363 3309
-z
-M 2556 966
-L 2984 1278
-L 2469 1278
-L 2469 2028
-L 4738 2028
-L 4738 2428
-L 5600 2428
-L 5600 2028
-L 6225 2028
-L 6225 1278
-L 5600 1278
-L 5600 347
-Q 5600 -131 5414 -403
-Q 5228 -675 4918 -751
-Q 4609 -828 3681 -828
-Q 3581 -284 3506 -3
-Q 3956 -41 4281 -41
-Q 4738 -41 4738 491
-L 4738 1278
-L 3278 1278
-Q 3628 913 3981 497
-L 3344 3
-Q 2963 522 2556 966
-z
-" transform="scale(0.015625)"/>
-      <path id="MicrosoftYaHei-Bold-5f81" d="M 1456 5353
-L 2213 4834
-Q 1369 3791 438 3016
-Q 313 3547 131 4003
-Q 863 4603 1456 5353
-z
-M 1988 241
-L 2575 241
-L 2575 3397
-L 3413 3397
-L 3413 241
-L 4125 241
-L 4125 4116
-L 2400 4116
-L 2400 4916
-L 6225 4916
-L 6225 4116
-L 4975 4116
-L 4975 2728
-L 6075 2728
-L 6075 1941
-L 4975 1941
-L 4975 241
-L 6300 241
-L 6300 -559
-L 1988 -559
-L 1988 241
-z
-M 1606 3622
-L 2356 3159
-Q 2031 2678 1681 2250
-L 1681 -797
-L 844 -797
-L 844 1322
-Q 597 1081 344 859
-Q 219 1441 88 1878
-Q 988 2709 1606 3622
-z
-" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#MicrosoftYaHei-Bold-54"/>
      <use xlink:href="#MicrosoftYaHei-Bold-20" transform="translate(62.548828 0)"/>
@@ -6202,7 +6178,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5f81" transform="translate(481.689453 0)"/>
     </g>
    </g>
-   <g id="text_46">
+   <g id="text_45">
     <!-- 22 维向量 -->
     <g style="fill: #123145" transform="translate(70.52625 409.847344) scale(0.1368 -0.1368)">
      <defs>
@@ -6332,7 +6308,7 @@ L 179.267539 357.56
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #b7511e; stroke: #b7511e; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_47">
+   <g id="text_46">
     <!-- 标准化 -->
     <g style="fill: #b7511e" transform="translate(232.2 333.203906) scale(0.1512 -0.1512)">
      <defs>
@@ -6458,7 +6434,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5316" transform="translate(200 0)"/>
     </g>
    </g>
-   <g id="text_48">
+   <g id="text_47">
     <!-- 按拟合集计算 -->
     <g style="fill: #25475a" transform="translate(216 359.969063) scale(0.1296 -0.1296)">
      <defs>
@@ -6744,7 +6720,7 @@ z
      <use xlink:href="#MicrosoftYaHei-7b97" transform="translate(500 0)"/>
     </g>
    </g>
-   <g id="text_49">
+   <g id="text_48">
     <!-- 22 → 22 -->
     <g style="fill: #123145" transform="translate(228.457856 384.977475) scale(0.1224 -0.1224)">
      <use xlink:href="#DejaVuSans-Bold-32"/>
@@ -6766,7 +6742,7 @@ L 364.307539 319.4
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #b7511e; stroke: #b7511e; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_50">
+   <g id="text_49">
     <!-- 条件映射  ·  无偏置 -->
     <g style="fill: #b7511e" transform="translate(433.445456 309.047344) scale(0.1368 -0.1368)">
      <defs>
@@ -7179,7 +7155,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-7f6e" transform="translate(763.085938 0)"/>
     </g>
    </g>
-   <g id="text_51">
+   <g id="text_50">
     <!-- 22 → 24 -->
     <g style="fill: #123145" transform="translate(464.503612 331.89615) scale(0.1296 -0.1296)">
      <use xlink:href="#DejaVuSans-Bold-32"/>
@@ -7201,7 +7177,7 @@ L 364.307539 400.04
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #b7511e; stroke: #b7511e; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_52">
+   <g id="text_51">
     <!-- 末端嵌入  ·  Linear + SiLU -->
     <g style="fill: #b7511e" transform="translate(408.602362 389.687344) scale(0.1368 -0.1368)">
      <defs>
@@ -7547,7 +7523,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-55" transform="translate(1148.634766 0)"/>
     </g>
    </g>
-   <g id="text_53">
+   <g id="text_52">
     <!-- 22 → 32 -->
     <g style="fill: #123145" transform="translate(464.503612 412.53615) scale(0.1296 -0.1296)">
      <use xlink:href="#DejaVuSans-Bold-32"/>
@@ -7569,7 +7545,7 @@ L 562.76 236.731478
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #b7511e; stroke: #b7511e; stroke-width: 2.3; stroke-linecap: round"/>
    </g>
-   <g id="text_54">
+   <g id="text_53">
     <!-- 12 个缩放量 + 12 个偏移量 -->
     <g style="fill: #b7511e" transform="translate(572.4 264.010781) scale(0.1224 -0.1224)">
      <defs>
@@ -7800,7 +7776,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-91cf" transform="translate(1141.943359 0)"/>
     </g>
    </g>
-   <g id="text_55">
+   <g id="text_54">
     <!-- 仅在全局第一层归一化后调制 -->
     <g style="fill: #b7511e" transform="translate(648.72 311.405625) scale(0.144 -0.144)">
      <defs>
@@ -8075,7 +8051,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5236" transform="translate(1200 0)"/>
     </g>
    </g>
-   <g id="text_56">
+   <g id="text_55">
     <!-- 同一通道共享系数，初始变换为恒等映射。 -->
     <g style="fill: #25475a" transform="translate(648.72 336.730781) scale(0.1224 -0.1224)">
      <defs>
@@ -8812,7 +8788,7 @@ L 948.947539 400.04
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #b7511e; stroke: #b7511e; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_57">
+   <g id="text_56">
     <!-- 保留末端 32 维手工特征 -->
     <g style="fill: #b7511e" transform="translate(714.627675 384.449063) scale(0.1296 -0.1296)">
      <defs>
@@ -8949,7 +8925,7 @@ L 982.787539 194.84
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #bdece3; stroke: #bdece3; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_58">
+   <g id="text_57">
     <!-- 三路融合与分类 -->
     <g style="fill: #ffffff" transform="translate(1055.88 138.877031) scale(0.18 -0.18)">
      <defs>
@@ -9150,7 +9126,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-7c7b" transform="translate(600 0)"/>
     </g>
    </g>
-   <g id="text_59">
+   <g id="text_58">
     <!-- 拼接  G、L、T -->
     <g style="fill: #ffffff" transform="translate(1069.489575 184.163906) scale(0.1512 -0.1512)">
      <defs>
@@ -9318,7 +9294,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-54" transform="translate(590.771484 0)"/>
     </g>
    </g>
-   <g id="text_60">
+   <g id="text_59">
     <!-- 32 + 32 + 32 → 96 -->
     <g style="fill: #bdece3" transform="translate(1045.663875 213.4935) scale(0.144 -0.144)">
      <defs>
@@ -9382,7 +9358,7 @@ L 1116.28 250.547539
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #a9dad4; stroke: #a9dad4; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_61">
+   <g id="text_60">
     <!-- 残差通道门控 -->
     <g style="fill: #ffffff" transform="translate(1073.52 284.963906) scale(0.1512 -0.1512)">
      <defs>
@@ -9489,7 +9465,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-63a7" transform="translate(500 0)"/>
     </g>
    </g>
-   <g id="text_62">
+   <g id="text_61">
     <!-- 96 → 16 → 96 -->
     <g style="fill: #bdece3" transform="translate(1069.337025 311.214825) scale(0.1368 -0.1368)">
      <use xlink:href="#DejaVuSans-Bold-39"/>
@@ -9506,7 +9482,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-36" transform="translate(654.736328 0)"/>
     </g>
    </g>
-   <g id="text_63">
+   <g id="text_62">
     <!-- 每个通道独立赋权 -->
     <g style="fill: #e2eff4" transform="translate(1067.04 336.929062) scale(0.1296 -0.1296)">
      <defs>
@@ -9811,7 +9787,7 @@ L 1116.28 369.347539
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #a9dad4; stroke: #a9dad4; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_64">
+   <g id="text_63">
     <!-- Dropout 0.35  +  Linear -->
     <g style="fill: #ffffff" transform="translate(1023.9345 405.0135) scale(0.144 -0.144)">
      <defs>
@@ -9853,6 +9829,27 @@ Q 2431 3584 2822 3584
 Q 2878 3584 2943 3579
 Q 3009 3575 3134 3559
 L 3138 2547
+z
+" transform="scale(0.015625)"/>
+      <path id="DejaVuSans-Bold-6f" d="M 2203 2784
+Q 1831 2784 1636 2517
+Q 1441 2250 1441 1747
+Q 1441 1244 1636 976
+Q 1831 709 2203 709
+Q 2569 709 2762 976
+Q 2956 1244 2956 1747
+Q 2956 2250 2762 2517
+Q 2569 2784 2203 2784
+z
+M 2203 3584
+Q 3106 3584 3614 3096
+Q 4122 2609 4122 1747
+Q 4122 884 3614 396
+Q 3106 -91 2203 -91
+Q 1297 -91 786 396
+Q 275 884 275 1747
+Q 275 2609 786 3096
+Q 1297 3584 2203 3584
 z
 " transform="scale(0.015625)"/>
       <path id="DejaVuSans-Bold-70" d="M 1656 506
@@ -10000,6 +9997,39 @@ Q 1478 2475 1428 2131
 L 2881 2131
 z
 " transform="scale(0.015625)"/>
+      <path id="DejaVuSans-Bold-61" d="M 2106 1575
+Q 1756 1575 1579 1456
+Q 1403 1338 1403 1106
+Q 1403 894 1545 773
+Q 1688 653 1941 653
+Q 2256 653 2472 879
+Q 2688 1106 2688 1447
+L 2688 1575
+L 2106 1575
+z
+M 3816 1997
+L 3816 0
+L 2688 0
+L 2688 519
+Q 2463 200 2181 54
+Q 1900 -91 1497 -91
+Q 953 -91 614 226
+Q 275 544 275 1050
+Q 275 1666 698 1953
+Q 1122 2241 2028 2241
+L 2688 2241
+L 2688 2328
+Q 2688 2594 2478 2717
+Q 2269 2841 1825 2841
+Q 1466 2841 1156 2769
+Q 847 2697 581 2553
+L 581 3406
+Q 941 3494 1303 3539
+Q 1666 3584 2028 3584
+Q 2975 3584 3395 3211
+Q 3816 2838 3816 1997
+z
+" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#DejaVuSans-Bold-44"/>
      <use xlink:href="#DejaVuSans-Bold-72" transform="translate(83.007812 0)"/>
@@ -10026,7 +10056,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-72" transform="translate(1269.384766 0)"/>
     </g>
    </g>
-   <g id="text_65">
+   <g id="text_64">
     <!-- 96 → 1   /   Sigmoid -->
     <g style="fill: #bdece3" transform="translate(1046.088506 434.281388) scale(0.1368 -0.1368)">
      <defs>
@@ -10162,7 +10192,7 @@ L 1116.28 470.147539
 z
 " clip-path="url(#pc6cc486b5f)" style="fill: #a9dad4; stroke: #a9dad4; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="text_66">
+   <g id="text_65">
     <!-- CVST 分数 -->
     <g style="fill: #123145" transform="translate(1078.293769 504.960469) scale(0.1656 -0.1656)">
      <defs>
@@ -10206,7 +10236,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-6570" transform="translate(390.183594 0)"/>
     </g>
    </g>
-   <g id="text_67">
+   <g id="text_66">
     <!-- 分数 ≥ 训练集折外阈值 -->
     <g style="fill: #123145" transform="translate(1048.198219 534.407344) scale(0.1368 -0.1368)">
      <defs>
@@ -10539,7 +10569,7 @@ z
      <use xlink:href="#MicrosoftYaHei-503c" transform="translate(933.349609 0)"/>
     </g>
    </g>
-   <g id="text_68">
+   <g id="text_67">
     <!-- 是  →  CVST      否  →  PICH -->
     <g style="fill: #007e72" transform="translate(1028.178394 563.927344) scale(0.1368 -0.1368)">
      <defs>
@@ -10714,8 +10744,8 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-48" transform="translate(1243.992188 0)"/>
     </g>
    </g>
-   <g id="text_69">
-    <!-- 01    全局 FiLM -->
+   <g id="text_68">
+    <!-- 01    全局特征调制（FiLM） -->
     <g style="fill: #b7511e" transform="translate(48.24 654.323906) scale(0.1512 -0.1512)">
      <defs>
       <path id="MicrosoftYaHei-Bold-30" d="M 244 2341
@@ -10733,6 +10763,24 @@ Q 2684 4147 2000 4147
 Q 1266 4147 1266 2366
 z
 " transform="scale(0.015625)"/>
+      <path id="MicrosoftYaHei-Bold-ff08" d="M 5197 -1088
+Q 4056 184 4056 1881
+Q 4056 3616 5203 4838
+L 6034 4838
+Q 4922 3503 4922 1888
+Q 4922 266 6028 -1088
+L 5197 -1088
+z
+" transform="scale(0.015625)"/>
+      <path id="MicrosoftYaHei-Bold-ff09" d="M 1191 -1088
+L 359 -1088
+Q 1472 238 1472 1863
+Q 1472 3478 366 4838
+L 1197 4838
+Q 2338 3572 2338 1863
+Q 2338 125 1191 -1088
+z
+" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#MicrosoftYaHei-Bold-30"/>
      <use xlink:href="#MicrosoftYaHei-Bold-31" transform="translate(61.669922 0)"/>
@@ -10742,14 +10790,19 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-20" transform="translate(212.695312 0)"/>
      <use xlink:href="#MicrosoftYaHei-Bold-5168" transform="translate(242.480469 0)"/>
      <use xlink:href="#MicrosoftYaHei-Bold-5c40" transform="translate(342.480469 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-20" transform="translate(442.480469 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-46" transform="translate(472.265625 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-69" transform="translate(528.076172 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-4c" transform="translate(557.666016 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-4d" transform="translate(612.353516 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-7279" transform="translate(442.480469 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5f81" transform="translate(542.480469 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-8c03" transform="translate(642.480469 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5236" transform="translate(742.480469 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-ff08" transform="translate(842.480469 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-46" transform="translate(942.480469 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-69" transform="translate(998.291016 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-4c" transform="translate(1027.880859 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-4d" transform="translate(1082.568359 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-ff09" transform="translate(1185.400391 0)"/>
     </g>
    </g>
-   <g id="text_70">
+   <g id="text_69">
     <!-- 02    两路影像独立编码 -->
     <g style="fill: #3168a6" transform="translate(489.6 654.323906) scale(0.1512 -0.1512)">
      <defs>
@@ -11123,43 +11176,9 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-7801" transform="translate(942.480469 0)"/>
     </g>
    </g>
-   <g id="text_71">
-    <!-- 03    残差门控 B -->
+   <g id="text_70">
+    <!-- 03    残差门控融合 -->
     <g style="fill: #007e72" transform="translate(874.08 654.323906) scale(0.1512 -0.1512)">
-     <defs>
-      <path id="MicrosoftYaHei-Bold-42" d="M 559 0
-L 559 4841
-L 2278 4841
-Q 3069 4841 3497 4541
-Q 3925 4241 3925 3709
-Q 3925 3316 3659 3019
-Q 3394 2722 2991 2609
-L 2991 2597
-Q 3497 2534 3808 2221
-Q 4119 1909 4119 1438
-Q 4119 778 3650 389
-Q 3181 0 2369 0
-L 559 0
-z
-M 1591 4072
-L 1591 2875
-L 2081 2875
-Q 2434 2875 2637 3044
-Q 2841 3213 2841 3516
-Q 2841 4072 2028 4072
-L 1591 4072
-z
-M 1591 2097
-L 1591 769
-L 2203 769
-Q 2594 769 2814 950
-Q 3034 1131 3034 1453
-Q 3034 1759 2815 1928
-Q 2597 2097 2194 2097
-L 1591 2097
-z
-" transform="scale(0.015625)"/>
-     </defs>
      <use xlink:href="#MicrosoftYaHei-Bold-30"/>
      <use xlink:href="#MicrosoftYaHei-Bold-33" transform="translate(61.669922 0)"/>
      <use xlink:href="#MicrosoftYaHei-Bold-20" transform="translate(123.339844 0)"/>
@@ -11170,11 +11189,11 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-5dee" transform="translate(342.480469 0)"/>
      <use xlink:href="#MicrosoftYaHei-Bold-95e8" transform="translate(442.480469 0)"/>
      <use xlink:href="#MicrosoftYaHei-Bold-63a7" transform="translate(542.480469 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-20" transform="translate(642.480469 0)"/>
-     <use xlink:href="#MicrosoftYaHei-Bold-42" transform="translate(672.265625 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-878d" transform="translate(642.480469 0)"/>
+     <use xlink:href="#MicrosoftYaHei-Bold-5408" transform="translate(742.480469 0)"/>
     </g>
    </g>
-   <g id="text_72">
+   <g id="text_71">
     <!-- $[\Delta\gamma,\beta]=0.5\,\tanh(Wt)$ -->
     <g style="fill: #123145" transform="translate(48.24 693.600469) scale(0.1656 -0.1656)">
      <defs>
@@ -11505,7 +11524,7 @@ z
      <use xlink:href="#DejaVuSans-29" transform="translate(1023.071614 0.390625)"/>
     </g>
    </g>
-   <g id="text_73">
+   <g id="text_72">
     <!-- $F^\prime=(1+\Delta\gamma)\odot F+\beta$ -->
     <g style="fill: #123145" transform="translate(48.24 726.720469) scale(0.1656 -0.1656)">
      <defs>
@@ -11624,7 +11643,7 @@ z
      <use xlink:href="#DejaVuSans-Oblique-3b2" transform="translate(904.287279 0.584375)"/>
     </g>
    </g>
-   <g id="text_74">
+   <g id="text_73">
     <!-- W 为 24 × 22 -->
     <g style="fill: #25475a" transform="translate(290.16 692.609063) scale(0.1296 -0.1296)">
      <defs>
@@ -11703,7 +11722,7 @@ z
      <use xlink:href="#MicrosoftYaHei-Bold-32" transform="translate(587.890625 0)"/>
     </g>
    </g>
-   <g id="text_75">
+   <g id="text_74">
     <!-- 零初始化，无偏置 -->
     <g style="fill: #25475a" transform="translate(290.16 725.530781) scale(0.1224 -0.1224)">
      <defs>
@@ -11979,7 +11998,7 @@ z
      <use xlink:href="#MicrosoftYaHei-7f6e" transform="translate(700 0)"/>
     </g>
    </g>
-   <g id="text_76">
+   <g id="text_75">
     <!-- 两次 3 × 3 × 3 卷积，步幅均为 2。 -->
     <g style="fill: #25475a" transform="translate(489.6 691.889063) scale(0.1296 -0.1296)">
      <defs>
@@ -12197,7 +12216,7 @@ z
      <use xlink:href="#MicrosoftYaHei-3002" transform="translate(1490.039062 0)"/>
     </g>
    </g>
-   <g id="text_77">
+   <g id="text_76">
     <!-- 通道门控残差后接均值和 ROI 加权池化。 -->
     <g style="fill: #25475a" transform="translate(489.6 724.289063) scale(0.1296 -0.1296)">
      <defs>
@@ -12682,7 +12701,7 @@ z
      <use xlink:href="#MicrosoftYaHei-3002" transform="translate(1734.226562 0)"/>
     </g>
    </g>
-   <g id="text_78">
+   <g id="text_77">
     <!-- $z^\prime=z\odot[0.5+\sigma(a(z))]$ -->
     <g style="fill: #123145" transform="translate(874.08 692.160469) scale(0.1656 -0.1656)">
      <defs>
@@ -12780,7 +12799,7 @@ z
      <use xlink:href="#DejaVuSans-5d" transform="translate(1030.935872 0.584375)"/>
     </g>
    </g>
-   <g id="text_79">
+   <g id="text_78">
     <!-- 各通道的增益在 0.5 与 1.5 之间。 -->
     <g style="fill: #25475a" transform="translate(874.08 725.009063) scale(0.1296 -0.1296)">
      <defs>

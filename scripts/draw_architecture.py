@@ -59,8 +59,7 @@ def volume(x,y,c,fill,layers):
 
 
 rect(43,36,9,81,G,r=4)
-text(75,58,"B + Global FiLM",38,INK,True,"left",True)
-text(430,58,"双视野三维分类网络",32,INK,True,"left")
+text(75,58,"手工特征引导的双视野三维分类网络",38,INK,True,"left")
 text(76,104,"输入为同一次检查的 NCCT、已有 ROI 及 22 项手工特征。张量尺寸按通道 × 深度 × 高 × 宽标注。",19,MUTED,False,"left")
 for x,v,t,c in [(1380,"22,521","全部参数",INK),(1600,"+528","FiLM 参数",T)]:
     text(x,54,v,33,c,True,latin=True)
@@ -145,7 +144,7 @@ text(1554,737,"分数 ≥ 训练集折外阈值",19,INK)
 text(1554,778,"是  →  CVST      否  →  PICH",19,G,True)
 
 # Complementary detail panels.
-for x,w,title,color in [(42,595,"01    全局 FiLM",T),(655,516,"02    两路影像独立编码",L),(1189,568,"03    残差门控 B",G)]:
+for x,w,title,color in [(42,595,"01    全局特征调制（FiLM）",T),(655,516,"02    两路影像独立编码",L),(1189,568,"03    残差门控融合",G)]:
     rect(x,866,w,174,"white","#CFDDE3",14,1)
     text(x+25,903,title,21,color,True,"left")
 text(67,957,r"$[\Delta\gamma,\beta]=0.5\,\tanh(Wt)$",23,INK,False,"left")
