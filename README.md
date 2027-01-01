@@ -1,6 +1,43 @@
 # 脑出血影像二分类 · CVST 与 PICH
 
-**最新实验请打开 [DualC_FiLM_Placement.ipynb](DualC_FiLM_Placement.ipynb)。** 前期实验包括[FiLM 与辅助头](DualC_FiLM.ipynb)、[空间注意力及辅助头](DualC_Guidance.ipynb)、[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+**最新比较请打开 [Classical_vs_DualC.ipynb](Classical_vs_DualC.ipynb)。** 前期实验包括[FiLM 位置与层级](DualC_FiLM_Placement.ipynb)、[FiLM 与辅助头](DualC_FiLM.ipynb)、[空间注意力及辅助头](DualC_Guidance.ipynb)、[3D 编码器](DualC_Encoders.ipynb)、[多种子及来源消融](DualC_Stability.ipynb)、[三分支融合](DualC_Fusion.ipynb)、[卷积对照](DualC_ConvAblation.ipynb)、[五组训练优化对照](DualC_Optimization.ipynb)和[传统模型、神经网络、轮次及分辨率对照](Hemorrhage.ipynb)。所有实验均依赖已有 ROI，仅用于本课程数据上的方法比较。
+
+## 传统方法与神经网络的三种子比较
+
+在原始训练集的固定五折上，按 2026、3407、7919 三个训练种子重新运行三种传统方法。保持原版 22 项手工特征、分类器超参数和阈值规则。折内随机种子为训练种子加折号，最终在全部 200 例上用训练种子重新拟合。表中报告各种子的算术均值，± 表示种子间样本标准差。验证指标先按五折取均值。深度学习部分直接采用已提交的 T、+Aug 和全部六组 FiLM 位置实验对照。单种子 +Balance 保留原预选身份，单列在训练策略实验。
+
+| 方法 | 验证 AUC | 验证 AP | 测试 AUC | 测试 AP | 测试平衡准确率 | CVST 召回率 | 特异度 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| K-means | 0.8489 ± 0.0020 | 0.7013 | 0.8363 ± 0.0000 | 0.6113 | 68.00% | 50.00% | 86.00% |
+| SVM | 0.9500 ± 0.0000 | 0.8977 | 0.8917 ± 0.0000 | 0.7496 | 78.06% | 63.46% | 92.67% |
+| Random forest | 0.9253 ± 0.0031 | 0.8374 | 0.8988 ± 0.0038 | 0.7910 | 83.18% | 74.36% | 92.00% |
+| T | 0.9322 ± 0.0049 | 0.8779 | 0.8930 ± 0.0046 | 0.7775 | 80.63% | 68.59% | 92.67% |
+| +Aug | 0.9156 ± 0.0126 | 0.8365 | 0.8824 ± 0.0086 | 0.8018 | 82.50% | 75.00% | 90.00% |
+| B | 0.9187 ± 0.0070 | 0.8374 | 0.8919 ± 0.0079 | 0.7991 | 79.15% | 70.51% | 87.78% |
+| Dual early | 0.9224 ± 0.0050 | 0.8661 | 0.8979 ± 0.0062 | 0.8121 | 82.09% | 73.08% | 91.11% |
+| Global early | 0.9256 ± 0.0071 | 0.8667 | 0.8980 ± 0.0083 | 0.8056 | 83.14% | 76.28% | 90.00% |
+| Local early | 0.9131 ± 0.0034 | 0.8470 | 0.8928 ± 0.0086 | 0.8105 | 81.70% | 70.51% | 92.89% |
+| Dual late | 0.9238 ± 0.0021 | 0.8534 | 0.8974 ± 0.0071 | 0.8098 | 83.35% | 76.92% | 89.78% |
+| Dual both | 0.9253 ± 0.0037 | 0.8680 | 0.8915 ± 0.0116 | 0.8072 | 79.33% | 66.67% | 92.00% |
+
+SVM 不启用随机概率校准，三次结果相同。K-means 的折间表现随初始化变化，全量拟合的三次测试指标相同。三个种子共享相同检查与划分，标准差仅反映训练随机性。Test 仅作描述性复核，未据此选择模型或调参。
+
+**同一划分下，SVM 的验证 AUC 最高。** 使用 160 例拟合时，SVM、随机森林和 K-means 的平均验证 AUC 分别为 0.9500、0.9253 和 0.8489。改用与神经网络相同的 128 例后，三者分别为 0.9400、0.9176 和 0.8580。SVM 依然高于仅使用手工特征的神经网络 T（0.9322）和仅在全局分支浅层调制的 Global FiLM（0.9256）。补充分析也改变了样本组成及顺序，不能把差值全部归因于样本数。
+
+**随机森林和 Global FiLM 的测试 AUC 很接近。** 沿用上一轮的轻量方案 Global FiLM，与随机森林按种子配对。两者的 AUC 差值在不同种子下改变方向。
+
+| 训练种子 | 随机森林测试 AUC | Global FiLM 测试 AUC | Global FiLM 减随机森林 |
+|:--|--:|--:|--:|
+| 2026 | 0.8946 | 0.8987 | +0.0041 |
+| 3407 | 0.8997 | 0.8894 | −0.0104 |
+| 7919 | 0.9021 | 0.9059 | +0.0038 |
+| 均值 | 0.8988 | 0.8980 | −0.0008 |
+
+**错误类型有所不同。** Global FiLM 的测试 AP 为 0.8056，随机森林为 0.7910。按各自在 Train 确定的阈值，Global FiLM 平均少漏判 1 例 CVST，同时多误报 3 例 PICH。两者的测试平衡准确率分别为 83.14% 和 83.18%。当前结果支持将传统方法作为有竞争力的基线，尚无证据表明影像融合在这批数据上有稳定的 AUC 优势。
+
+![三种传统方法与八组神经网络的逐种子得分](results/classical/01_ranking.png)
+
+[完整比较表](results/classical/comparison.csv) · [逐种子验证](results/classical/validation.csv) · [逐种子测试](results/classical/test_metrics.csv) · [逐折配对](results/classical/paired_folds.csv) · [测试配对](results/classical/paired_test.csv) · [漏判与误报](results/classical/02_errors.png)
 
 ## 非对称 FiLM 与多层 FiLM
 
@@ -237,10 +274,10 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 
 ## 运行
 
-本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。FiLM 位置实验从头执行 90 次折内训练和 18 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
+本机在项目根目录运行下方命令即可打开最新 notebook。选择 **Restart Kernel and Run All Cells**，或在 VS Code 中选择本项目的 `.venv` 内核后点击 **Run All**。最新比较从头执行传统模型的 90 次折内拟合和 9 次全量重训，读取提交包中 results/ 下首版传统基线、stability 和 film_placement 的汇总表，用于复核与横向比较。FiLM 位置实验从头执行 90 次折内训练和 18 次全量重训，不依赖之前的结果表。旧版卷积对照读取提交包中的 `results/dual_c/` 汇总表，若要重新生成该表，先运行 `DualC_Optimization.ipynb`。
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM_Placement.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab Classical_vs_DualC.ipynb
 ```
 
 在新机器上，建议使用 64 位 Python 3.13 和独立虚拟环境。先将下述原始数据置于项目根目录，保留 `src/` 与 notebook 的相对位置。以下是 Windows PowerShell 方式。
@@ -249,19 +286,20 @@ B 相对 +Aug 的测试 AUC 在三次重训中均有提高，但测试漏判数�
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m ipykernel install --sys-prefix --name python3 --display-name "MAI Project"
-.\.venv\Scripts\python.exe -m jupyterlab DualC_FiLM_Placement.ipynb
+.\.venv\Scripts\python.exe -m jupyterlab Classical_vs_DualC.ipynb
 ```
 
-也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，FiLM 位置实验耗时约 2 小时 30 分钟，前一版 FiLM 实验耗时约 1 小时 48 分钟，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
+也可直接执行全部单元并保存结果。运行会刷新对应 notebook 输出及同名结果。最新比较在本机已有手工特征缓存时耗时约 16 秒。FiLM 位置实验使用约 2.11 GB 的 256 输入缓存，增强候选只在内存中生成。本机已有缓存时，FiLM 位置实验耗时约 2 小时 30 分钟，前一版 FiLM 实验耗时约 1 小时 48 分钟，空间注意力和辅助头实验耗时约 3 小时 48 分钟，编码器实验耗时约 3 小时 12 分钟，多种子与消融实验耗时约 2 小时 47 分钟，三组融合实验耗时约 24 分钟，五组训练优化实验耗时约 38 分钟。前期分辨率对照另需约 5.06 GB 的 512 输入缓存。
 
 ```powershell
-.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 DualC_FiLM_Placement.ipynb
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 Classical_vs_DualC.ipynb
 ```
 
 ## 目录与输入
 
 ```text
 MAI_Project/
+├── Classical_vs_DualC.ipynb   三种传统基线与八组神经网络的同种子比较
 ├── DualC_FiLM_Placement.ipynb 非对称与多层 FiLM 的六组配对实验
 ├── DualC_FiLM.ipynb           条件特征调制配对实验与关闭调制诊断
 ├── DualC_Guidance.ipynb       ROI 空间注意力和辅助头的单独及组合对照
@@ -272,6 +310,7 @@ MAI_Project/
 ├── DualC_Optimization.ipynb   新版训练优化与配对比较
 ├── Hemorrhage.ipynb           前期基线、模型实现、分辨率实验及讨论
 ├── src/
+│   ├── classical.py           传统分类器、固定折验证和全量重训
 │   ├── imaging.py             配对检查、特征工程、局部与全体积输入及缓存
 │   ├── highres.py             256 × 256 全局与局部视野构造、缓存
 │   ├── fullplane.py           从原始 NIfTI 直接构造 512 × 512 全局输入
